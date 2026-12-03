@@ -32,5 +32,5 @@ export function createTransfer(panel, { getTasks, onImport }) {
     file.value = ''; // чтобы тот же файл можно было выбрать ещё раз
   });
 
-  panel.addEventListener('toggle', () => { message.textContent = ''; });
+  panel.addEventListener('close', () => { message.textContent = ''; });
 }

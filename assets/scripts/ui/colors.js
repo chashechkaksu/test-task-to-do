@@ -1,55 +1,63 @@
-// Окно цветов: палитры темы, цвета приоритетов и отдельной карточки
+// Окно цветов: палитры темы, цвета приоритетов и отдельной карточки.
+// Выбор сразу виден на странице, но сохраняется только по «Применить».
 import { COLOR_TARGETS, DEFAULTS, PALETTES, hueColor, loadSettings, saveSettings } from '../core/colors.js';
 
 const PALETTE_NAMES = { lavender: 'Лавандовая', kraft: 'Крафт', milk: 'Молочная', mint: 'Мятная', night: 'Ночная' };
 const TARGET_NAMES = { high: 'Важно', medium: 'Средне', low: 'Не горит', none: 'Без приоритета' };
 
-export function createColors({ panel, storage, getTask, setTaskColor, onSaveError }) {
+export function createColors({ panel, storage, getTask, setTaskColor, previewTaskColor, onSaveError }) {
   const $ = (selector) => panel.querySelector(selector);
   const root = document.documentElement;
   const wheel = $('.colors__wheel');
-  const slider = $('.colors__hue');
-  let settings = loadSettings(storage);
+  let settings = loadSettings(storage); // сохранённое
+  let draft = settings; // то, что сейчас примеряют в окне
+  let cardHue; // примеряемый цвет карточки; undefined: не меняли
+  let hue = 0; // где стоит колесо
   let target = 'high';
   let taskId = null; // null: настраиваем тему, иначе одну карточку
 
-  function apply() {
-    root.dataset.palette = settings.palette;
+  function show(shown) {
+    root.dataset.palette = shown.palette;
     for (const name of COLOR_TARGETS) {
-      if (name in settings.hues) root.style.setProperty(`--${name}`, hueColor(settings.hues[name]));
+      if (name in shown.hues) root.style.setProperty(`--${name}`, hueColor(shown.hues[name]));
       else root.style.removeProperty(`--${name}`);
     }
   }
 
-  function save() {
-    apply();
-    if (!saveSettings(storage, settings)) onSaveError();
+  function preview(next) {
+    draft = next;
+    show(draft);
     sync();
   }
 
   // показывает в окне то, что выбрано сейчас
   function sync() {
     panel.querySelectorAll('[data-palette-name]').forEach((button) => {
-      button.setAttribute('aria-pressed', button.dataset.paletteName === settings.palette);
+      button.setAttribute('aria-pressed', button.dataset.paletteName === draft.palette);
     });
     panel.querySelectorAll('[data-target]').forEach((button) => {
       button.setAttribute('aria-pressed', button.dataset.target === target);
     });
     const task = taskId && getTask(taskId);
-    const hue = task ? task.color : settings.hues[target];
+    let picked = draft.hues[target];
+    if (task) picked = cardHue === undefined ? task.color : cardHue;
     const fallback = `var(--${task ? task.priority : target})`;
-    wheel.style.setProperty('--picked', hue === null || hue === undefined ? fallback : hueColor(hue));
-    if (hue !== null && hue !== undefined) slider.value = hue;
+    const empty = picked === null || picked === undefined;
+    wheel.style.setProperty('--picked', empty ? fallback : hueColor(picked));
+    hue = empty ? 0 : picked;
+    wheel.setAttribute('aria-valuenow', hue);
   }
 
-  function paint(hue) {
-    if (taskId) {
-      setTaskColor(taskId, hue);
-      sync();
-    } else {
-      settings = { ...settings, hues: { ...settings.hues, [target]: Math.round(hue) % 360 } };
-      save();
-    }
+  function paintCard(value) {
+    cardHue = value;
+    previewTaskColor(taskId, value);
+    sync();
+  }
+
+  function paint(value) {
+    const next = ((Math.round(value) % 360) + 360) % 360;
+    if (taskId) paintCard(next);
+    else preview({ ...draft, hues: { ...draft.hues, [target]: next } });
   }
 
   function createButton(label, data, onClick) {
@@ -64,8 +72,7 @@ export function createColors({ panel, storage, getTask, setTaskColor, onSaveErro
 
   $('.colors__palettes').append(...PALETTES.map((palette) =>
     createButton(PALETTE_NAMES[palette], { paletteName: palette }, () => {
-      settings = { palette, hues: {} };
-      save();
+      preview({ palette, hues: {} });
     })));
 
   $('.colors__targets').append(...COLOR_TARGETS.map((name) =>
@@ -86,33 +93,62 @@ export function createColors({ panel, storage, getTask, setTaskColor, onSaveErro
   wheel.addEventListener('pointermove', (event) => {
     if (wheel.hasPointerCapture(event.pointerId)) pick(event);
   });
-  slider.addEventListener('input', () => paint(Number(slider.value)));
+  const STEPS = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 45, PageDown: -45 };
+  wheel.addEventListener('keydown', (event) => {
+    if (!Object.hasOwn(STEPS, event.key)) return;
+    event.preventDefault();
+    paint(hue + STEPS[event.key]);
+  });
 
   $('.colors__reset').addEventListener('click', () => {
-    if (taskId) {
-      setTaskColor(taskId, null);
-      sync();
-    } else {
-      settings = { palette: settings.palette, hues: {} };
-      save();
-    }
+    if (taskId) paintCard(null);
+    else preview({ palette: draft.palette, hues: {} });
   });
-  $('.colors__close').addEventListener('click', () => panel.hidePopover());
 
-  apply();
+  $('.colors__apply').addEventListener('click', () => {
+    if (!taskId) {
+      settings = draft;
+      if (!saveSettings(storage, settings)) onSaveError();
+    } else if (cardHue !== undefined) {
+      setTaskColor(taskId, cardHue);
+      cardHue = undefined;
+    }
+    panel.close();
+  });
+  $('.colors__close').addEventListener('click', () => panel.close());
+
+  // щелчок по затемнению вокруг окна — то же, что «Закрыть»
+  panel.addEventListener('pointerdown', (event) => {
+    const box = panel.getBoundingClientRect();
+    const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+    if (event.target === panel && outside) panel.close();
+  });
+
+  // как бы окно ни закрыли, неприменённое отменяется
+  panel.addEventListener('close', () => {
+    if (cardHue !== undefined) previewTaskColor(taskId, getTask(taskId)?.color ?? null);
+    cardHue = undefined;
+    draft = settings;
+    show(settings);
+  });
+
+  show(settings);
 
   return {
     open(id = null) {
       taskId = id;
+      cardHue = undefined;
+      draft = settings;
       panel.dataset.mode = id ? 'card' : 'theme';
       $('.colors__title').textContent = id ? 'Цвет этой карточки' : 'Цвета по приоритетам';
       $('.colors__reset').textContent = id ? 'Цвет по приоритету' : 'Вернуть цвета палитры';
       sync();
-      panel.showPopover();
+      panel.showModal();
     },
     reload() {
       settings = storage ? loadSettings(storage) : DEFAULTS;
-      apply();
+      draft = settings;
+      show(settings);
     },
   };
 }

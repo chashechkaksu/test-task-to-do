@@ -145,41 +145,72 @@ test('палитра темы меняется и сохраняется', async
   await page.getByRole('button', { name: 'Цвета', exact: true }).click();
   await page.getByRole('button', { name: 'Мятная' }).click();
   expect(await background(body)).not.toBe(lavender);
+  await page.locator('.colors').getByRole('button', { name: 'Применить' }).click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'mint');
 });
 
-test('свой цвет карточки ставится кругом, сохраняется и сбрасывается', async ({ page }) => {
+const wheel = (page) => page.getByRole('slider', { name: 'Оттенок' });
+const press = (page, name) => page.locator('.colors').getByRole('button', { name, exact: true }).click();
+const right = { position: { x: 160, y: 88 } };
+
+test('свой цвет карточки: виден сразу, сохраняется только после «Применить», сбрасывается', async ({ page }) => {
   await add(page, 'Цветная');
   await add(page, 'Обычная');
   const first = cards(page).first();
   const plain = await background(first);
+  const open = () => page.getByRole('button', { name: 'Цвет задачи «Цветная»' }).click();
 
-  await page.getByRole('button', { name: 'Цвет задачи «Цветная»' }).click();
-  await expect(page.getByRole('button', { name: 'Мятная' })).toBeHidden();
-  await page.locator('.colors__wheel').click({ position: { x: 160, y: 88 } }); // справа
-  await page.getByRole('button', { name: 'Закрыть' }).click();
+  for (const leave of [() => press(page, 'Закрыть'), () => page.keyboard.press('Escape'), () => page.mouse.click(5, 5)]) {
+    await open();
+    await wheel(page).click(right);
+    expect(await background(first)).not.toBe(plain); // предпросмотр
+    await leave();
+    await expect(page.locator('.colors')).toBeHidden();
+    await expect.poll(() => background(first)).toBe(plain);
+  }
+
+  await open();
+  await wheel(page).click(right);
   const colored = await background(first);
-  expect(colored).not.toBe(plain);
+  await press(page, 'Применить');
+  await expect(page.locator('.colors')).toBeHidden();
   expect(await background(cards(page).nth(1))).toBe(plain);
-
   await page.reload();
   expect(await background(first)).toBe(colored);
 
-  await page.getByRole('button', { name: 'Цвет задачи «Цветная»' }).click();
-  await page.getByRole('button', { name: 'Цвет по приоритету' }).click();
+  await open();
+  await press(page, 'Цвет по приоритету');
+  await press(page, 'Применить');
   expect(await background(first)).toBe(plain);
 });
 
-test('цвет приоритета меняется ползунком и с клавиатуры закрывается', async ({ page }) => {
+test('палитра и цвет приоритета без «Применить» возвращаются', async ({ page }) => {
   await page.getByLabel('Приоритет новой задачи').selectOption('high');
   await add(page, 'Важная');
-  const before = await background(cards(page));
+  const body = await background(page.locator('body'));
+  const card = await background(cards(page));
+
   await page.getByRole('button', { name: 'Цвета', exact: true }).click();
-  await page.getByLabel('Оттенок').fill('200');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.colors')).toBeHidden();
-  expect(await background(cards(page))).not.toBe(before);
+  await press(page, 'Мятная');
+  await wheel(page).focus();
+  await page.keyboard.press('ArrowRight'); // с клавиатуры
+  await page.keyboard.press('PageUp');
+  expect(await background(page.locator('body'))).not.toBe(body);
+  expect(await background(cards(page))).not.toBe(card);
+  expect(await page.evaluate(() => localStorage.getItem('todo.settings'))).toBeNull();
+  await press(page, 'Закрыть');
+  await expect.poll(() => background(page.locator('body'))).toBe(body);
+  await expect.poll(() => background(cards(page))).toBe(card);
+});
+
+test('пока окно цветов открыто, страница за ним не реагирует', async ({ page }) => {
+  await add(page, 'Задача');
+  await page.getByRole('button', { name: 'Цвет задачи «Задача»' }).click();
+  const box = await page.locator('.task__check').boundingBox();
+  const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y).closest('.task') !== null, [box.x + 5, box.y + 5]);
+  expect(hit).toBe(false);
+  expect(await page.evaluate(() => document.querySelector('.colors').matches(':modal'))).toBe(true);
 });
 
 test('длинная задача не растягивает соседние карточки', async ({ page }) => {
@@ -281,4 +312,12 @@ test('стикер не исчезает, пока в его меню меняю
   await expect(cards(page)).toHaveCount(1);
   await page.keyboard.press('Escape');
   await expect(cards(page)).toHaveCount(0);
+});
+
+test('меню стикера у нижнего края экрана подкручивается и видно целиком', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  for (const title of ['Раз', 'Два', 'Три', 'Четыре', 'Пять']) await add(page, title);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.getByLabel('Действия с задачей «Пять»').click();
+  await expect(page.getByRole('button', { name: 'Удалить задачу «Пять»' })).toBeInViewport({ ratio: 1 });
 });

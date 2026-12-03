@@ -2,7 +2,7 @@
 import { newId } from './core/id.js';
 import { coversDay, fullDate } from './core/calendar.js';
 import { hotkeyFor } from './core/commands.js';
-import { SETTINGS_KEY } from './core/colors.js';
+import { SETTINGS_KEY, hueColor } from './core/colors.js';
 import { formatDue, isDate, toDateString } from './core/dates.js';
 import { createHolidays } from './core/holidays.js';
 import { parseInput, suggestDates } from './core/parse.js';
@@ -77,9 +77,11 @@ const visibleTasks = (all = tasks) => {
   return searchTasks(kept, search.value);
 };
 
-// меню закрыли: если стикер держался только из-за него, убираем
+// открытие и закрытие меню стикера; после закрытия убираем стикер, если он держался только из-за меню
 list.addEventListener('toggle', ({ target }) => {
-  if (!target.matches('.task__menu') || target.open) return;
+  if (!target.matches('.task__menu')) return;
+  // у нижнего края экрана меню подкручивается, чтобы было видно целиком
+  if (target.open) return target.querySelector('.task__actions').scrollIntoView({ block: 'nearest' });
   const id = target.closest('.task')?.dataset.id;
   if (id && !visibleTasks().some((task) => task.id === id)) render();
 }, true);
@@ -151,6 +153,12 @@ const colors = createColors({
   storage,
   getTask: (id) => tasks.find((task) => task.id === id),
   setTaskColor: (id, hue) => update(setColor(tasks, id, hue)),
+  // примерка: меняется только вид карточки, не данные
+  previewTaskColor(id, hue) {
+    const card = list.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (hue === null) card?.style.removeProperty('--card');
+    else card?.style.setProperty('--card', hueColor(hue));
+  },
   onSaveError: () => { $('.board__warning').hidden = false; },
 });
 $('.side__colors').addEventListener('click', () => colors.open());
@@ -162,7 +170,7 @@ createTransfer($('.colors'), {
     const next = mergeTasks(tasks, incoming);
     const added = next.slice(tasks.length);
     if (!added.length) return 0;
-    $('.colors').hidePopover();
+    $('.colors').close();
     showFilter('all'); // чтобы добавленные было видно
     update(next);
     showToast(`Добавлено задач: ${added.length}`, () => {

@@ -107,17 +107,14 @@
     </section>
   </main>
 
-  <div class="colors" popover role="dialog" aria-label="Настройка цветов">
+  <dialog class="colors" aria-label="Настройка цветов">
     <div class="colors__section colors__section--theme">
       <h2 class="colors__heading">Цвета темы</h2>
       <div class="colors__row colors__palettes"></div>
     </div>
     <h2 class="colors__heading colors__title"></h2>
     <div class="colors__row colors__section--theme colors__targets"></div>
-    <div class="colors__wheel" aria-hidden="true"></div>
-    <label class="colors__label">Оттенок
-      <input class="colors__hue" type="range" min="0" max="359" value="0">
-    </label>
+    <div class="colors__wheel" role="slider" tabindex="0" aria-label="Оттенок" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></div>
     <div class="colors__section--theme">
       <h2 class="colors__heading">Задачи в файле</h2>
       <div class="colors__row">
@@ -128,10 +125,11 @@
       <p class="colors__message" aria-live="polite"></p>
     </div>
     <div class="colors__row">
-      <button class="colors__button colors__reset" type="button"></button>
+      <button class="colors__button colors__apply" type="button">Применить</button>
       <button class="colors__button colors__close" type="button">Закрыть</button>
+      <button class="colors__button colors__reset" type="button"></button>
     </div>
-  </div>
+  </dialog>
 
   <div class="picker" popover role="dialog" aria-label="Выбор даты">
     <div class="picker__head">

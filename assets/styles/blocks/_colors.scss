@@ -45,6 +45,7 @@
     @include control;
 
     background: var(--paper);
+    color: var(--ink);
 
     &[aria-pressed='true'] {
       border-color: var(--accent);
@@ -98,13 +99,14 @@
     }
   }
 
-  &__label {
-    display: block;
-    margin-bottom: 1rem;
+  & &__apply {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
   }
+}
 
-  &__hue {
-    width: 100%;
-    accent-color: var(--accent);
-  }
+// страница под окном не прокручивается
+:root:has(.colors[open]) {
+  overflow: hidden;
 }

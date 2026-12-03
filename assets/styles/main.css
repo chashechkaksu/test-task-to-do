@@ -1470,6 +1470,7 @@ button:active {
   border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
   border-radius: 6px;
   background: var(--paper);
+  color: var(--ink);
 }
 .colors__button[aria-pressed=true] {
   border-color: var(--accent);
@@ -1538,13 +1539,14 @@ button:active {
   border-radius: 50%;
   background: var(--picked, var(--paper));
 }
-.colors__label {
-  display: block;
-  margin-bottom: 1rem;
+.colors .colors__apply {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
-.colors__hue {
-  width: 100%;
-  accent-color: var(--accent);
+
+:root:has(.colors[open]) {
+  overflow: hidden;
 }
 
 .search {
