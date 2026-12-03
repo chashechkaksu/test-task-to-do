@@ -41,8 +41,13 @@
     </aside>
 
     <section class="board" aria-labelledby="board-title">
-      <h1 class="board__title" id="board-title">Мои задачи</h1>
-      <p class="board__date"></p>
+      <div class="board__head">
+        <div>
+          <h1 class="board__title" id="board-title">Мои задачи</h1>
+          <p class="board__date"></p>
+        </div>
+        <button class="board__keys" type="button" aria-haspopup="dialog">Горячие клавиши</button>
+      </div>
 
       <form class="add">
         <input class="add__input" name="title" dir="auto" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Новая задача" placeholder="Что нужно сделать?">
@@ -125,6 +130,18 @@
       <button class="picker__button picker__today" type="button">Сегодня</button>
     </div>
   </div>
+
+  <dialog class="commands" aria-labelledby="commands-title">
+    <div class="commands__box">
+      <div class="commands__head">
+        <h2 class="commands__title" id="commands-title">Горячие клавиши</h2>
+        <button class="commands__close" type="button" aria-label="Закрыть окно">×</button>
+      </div>
+      <input class="commands__input" role="combobox" aria-expanded="true" aria-controls="commands-list" aria-label="Найти действие" placeholder="Найти действие или написать задачу" maxlength="200" autocomplete="off" dir="auto">
+      <ul class="commands__list" id="commands-list" role="listbox" aria-label="Действия"></ul>
+      <p class="commands__hint">Открыть это окно: <kbd class="commands__key commands__shortcut">Ctrl+K</kbd> или <kbd class="commands__key">?</kbd></p>
+    </div>
+  </dialog>
 
   <div class="toast" hidden>
     <p class="toast__text" aria-live="polite"></p>

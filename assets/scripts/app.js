@@ -1,5 +1,6 @@
 // Точка входа: связывает логику, хранилище и страницу
 import { fullDate } from './core/calendar.js';
+import { hotkeyFor } from './core/commands.js';
 import { SETTINGS_KEY } from './core/colors.js';
 import { toDateString } from './core/dates.js';
 import { createHolidays } from './core/holidays.js';
@@ -9,6 +10,7 @@ import { KEY, isFirstVisit, loadTasks, saveTasks } from './core/storage.js';
 import { addSubtask, removeSubtask, toggleSubtask } from './core/subtasks.js';
 import { addTask, filterTasks, moveTask, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority, toggleTask } from './core/tasks.js';
 import { createColors } from './ui/colors.js';
+import { createCommands } from './ui/commands.js';
 import { createDatePicker } from './ui/datepicker.js';
 import { enableDrag } from './ui/drag.js';
 import { editTitle } from './ui/editor.js';
@@ -251,6 +253,49 @@ enableDrag(list, (id, targetId) => {
   const visible = visibleTasks();
   const place = visible.findIndex((task) => task.id === id);
   if (place !== -1) $('.board__announce').textContent = `Задача «${visible[place].title}» на месте ${place + 1} из ${visible.length}`;
+});
+
+function showFilter(next) {
+  filter = next;
+  setView('board');
+}
+
+const commands = [
+  { id: 'new', name: 'Новая задача', keys: 'N', run: () => input.focus() },
+  { id: 'search', name: 'Поиск по задачам', keys: '/', run: () => search.focus() },
+  { id: 'board', name: 'Показать задачи', keys: '1', run: () => setView('board') },
+  { id: 'month', name: 'Открыть календарь', keys: '2', run: () => setView('month') },
+  { name: 'Все задачи', run: () => showFilter('all') },
+  { name: 'Активные задачи', run: () => showFilter('active') },
+  { name: 'Выполненные задачи', run: () => showFilter('done') },
+  { name: 'Задачи на сегодня', run: () => showFilter('today') },
+  { name: 'Задачи на неделю', run: () => showFilter('week') },
+  { name: 'Просроченные задачи', run: () => showFilter('overdue') },
+  { name: 'Цвета темы', run: () => colors.open() },
+];
+
+const openCommands = createCommands($('.commands'), {
+  commands,
+  onAdd: (title) => {
+    input.value = title;
+    form.requestSubmit();
+  },
+});
+$('.board__keys').addEventListener('click', openCommands);
+if (/Mac/.test(navigator.platform)) $('.commands__shortcut').textContent = '⌘K';
+
+// в этих элементах буквы и цифры — это ввод, а не команды
+const TYPING = 'textarea, select, option, [contenteditable], input:not([type="checkbox"], [type="button"])';
+
+document.addEventListener('keydown', (event) => {
+  if (event.repeat || event.isComposing) return;
+  const action = hotkeyFor(event, event.target.matches?.(TYPING));
+  if (!action) return;
+  // поверх открытого окна одиночные клавиши не действуют
+  if (action !== 'menu' && document.querySelector('dialog[open], :popover-open')) return;
+  event.preventDefault();
+  if (action === 'menu') openCommands();
+  else commands.find((command) => command.id === action).run();
 });
 
 $('.views').addEventListener('click', ({ target }) => {

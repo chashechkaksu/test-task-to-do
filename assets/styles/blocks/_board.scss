@@ -1,6 +1,25 @@
 @use '../abstracts/mixins' as *;
 
 .board {
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__keys {
+    @include control;
+
+    background: var(--paper);
+
+    // на телефоне клавиатуры нет
+    @media (pointer: coarse) {
+      display: none;
+    }
+  }
+
   // текст только для программ чтения с экрана
   &__announce {
     position: absolute;

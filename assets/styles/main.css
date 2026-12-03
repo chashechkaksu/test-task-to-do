@@ -299,6 +299,25 @@ button:active {
     rotate: 2.5deg;
   }
 }
+.board__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.board__keys {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 6px;
+  background: var(--paper);
+}
+@media (pointer: coarse) {
+  .board__keys {
+    display: none;
+  }
+}
 .board__announce {
   position: absolute;
   width: 1px;
@@ -1150,6 +1169,90 @@ button:active {
   margin-top: 0.75rem;
   font-weight: 400;
   font-size: 1.2rem;
+}
+
+.commands {
+  width: min(30rem, 100% - 1.5rem);
+  max-height: min(34rem, 100% - 3rem);
+  margin: 8vh auto auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+.commands::backdrop {
+  background: rgba(0, 0, 0, 0.2);
+}
+.commands__box {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+.commands__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.commands__title {
+  font-weight: 400;
+  font-size: 1.4rem;
+}
+.commands__close {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 1.5rem;
+}
+.commands__input {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 6px;
+  background: transparent;
+}
+.commands__list {
+  max-height: min(20rem, 45vh);
+  overflow-y: auto;
+}
+.commands__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  list-style: none;
+  cursor: pointer;
+}
+.commands__item:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.commands__item[aria-selected=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.commands__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.commands__key {
+  flex: none;
+  min-width: 1.75rem;
+  padding: 0 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.commands__hint {
+  font-size: 0.9rem;
 }
 
 .filters {

@@ -1,0 +1,98 @@
+@use '../abstracts/mixins' as *;
+
+// окно «Горячие клавиши»
+.commands {
+  width: min(30rem, calc(100% - 1.5rem));
+  max-height: min(34rem, calc(100% - 3rem));
+  margin: 8vh auto auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 60px #0006;
+
+  &::backdrop {
+    background: #0003;
+  }
+
+  &__box {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1rem;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__title {
+    font-weight: 400;
+    font-size: 1.4rem;
+  }
+
+  &__close {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 1.5rem;
+  }
+
+  &__input {
+    @include control;
+
+    background: transparent;
+  }
+
+  // прокручивается только список: поле и подсказка всегда на виду
+  &__list {
+    max-height: min(20rem, 45vh);
+    overflow-y: auto;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    list-style: none;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    &[aria-selected='true'] {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+
+  &__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__key {
+    flex: none;
+    min-width: 1.75rem;
+    padding: 0 0.4rem;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  &__hint {
+    font-size: 0.9rem;
+  }
+}
