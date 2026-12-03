@@ -3,5 +3,5 @@
     { "format": "expanded", "extensionName": ".css", "savePath": "~/" }
   ],
   "liveSassCompile.settings.generateMap": false,
-  "liveSassCompile.settings.excludeList": ["/node_modules/**", "/.claude/**", "/design/**"]
+  "liveSassCompile.settings.excludeList": ["/node_modules/**", "/.claude/**"]
 }

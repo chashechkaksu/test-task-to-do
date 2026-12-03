@@ -1,6 +1,7 @@
 // Повторяющиеся задачи
 import { addMonths } from './calendar.js';
 import { addDays, toDateString } from './dates.js';
+import { toggleTask } from './tasks.js';
 
 export const REPEATS = ['day', 'week', 'month'];
 
@@ -35,9 +36,9 @@ export function completeTask(tasks, id, { today = toDateString(new Date()), newI
   const task = tasks.find((item) => item.id === id);
   if (!task) return tasks;
   const repeats = !task.done && task.repeat !== null;
-  const next = tasks.map((item) =>
-    item === task ? { ...item, done: !item.done, repeat: repeats ? null : item.repeat } : item);
-  if (!repeats) return next;
+  const toggled = toggleTask(tasks, id);
+  if (!repeats) return toggled;
+  const next = toggled.map((item) => (item.id === id ? { ...item, repeat: null } : item));
 
   const base = task.due ?? today;
   const repeatDay = task.repeatDay ?? Number(base.slice(8));
