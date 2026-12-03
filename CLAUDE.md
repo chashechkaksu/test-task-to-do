@@ -3,7 +3,7 @@
 Требования: `SPEC.md`. Этапы делаются по порядку.
 
 ## Стек
-HTML, SCSS по БЭМ, JavaScript (ES-модули, без фреймворков, jQuery и сборщика). SCSS компилирует Live Sass Compiler, готовый CSS коммитится и лежит рядом с SCSS. Структура: `assets/styles/`, `assets/scripts/`; Шрифт Pangolin лежит в `assets/fonts/` (одно начертание, без жирного); `assets/images/` появится, когда будет что положить. Библиотеки подключаются как ES-модули с CDN с точной версией. Тесты: Vitest (логика), Playwright (сквозные).
+HTML, SCSS по БЭМ, JavaScript (ES-модули, без фреймворков, jQuery и сборщика). SCSS компилирует Live Sass Compiler, готовый CSS коммитится и лежит рядом с SCSS. Структура: `assets/styles/`, `assets/scripts/`. Шрифт Pangolin лежит в `assets/fonts/` (одно начертание, без жирного). Библиотек в браузере сейчас нет; если понадобятся, подключаются как ES-модули с CDN с точной версией. Тесты: Vitest (логика), Playwright (сквозные).
 
 ## Код
 - Логика (`assets/scripts/core/`) не обращается к DOM и покрыта тестами.

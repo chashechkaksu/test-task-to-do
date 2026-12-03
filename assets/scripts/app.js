@@ -57,7 +57,7 @@ const firstVisit = isFirstVisit(storage);
 let tasks = firstVisit ? sampleTasks() : loadTasks(storage);
 // сразу сохраняем: удалённые примеры не должны возвращаться
 if (firstVisit) saveTasks(storage, tasks);
-let filter = 'all';
+let filter = 'today';
 let view = 'board';
 let day = toDateString(new Date()); // выбранный день календаря
 
@@ -71,8 +71,18 @@ const renderMonth = createMonth($('.month'), {
 // под календарём лежат задачи, которые тянутся через выбранный день
 const visibleTasks = (all = tasks) => {
   const shown = view === 'month' ? all.filter((task) => coversDay(task, day)) : filterTasks(all, filter);
-  return searchTasks(shown, search.value);
+  // стикер с открытым меню не исчезает, даже если новая дата уже не подходит под фильтр
+  const editing = list.querySelector('.task__menu[open]')?.closest('.task').dataset.id;
+  const kept = all.filter((task) => task.id === editing || shown.includes(task));
+  return searchTasks(kept, search.value);
 };
+
+// меню закрыли: если стикер держался только из-за него, убираем
+list.addEventListener('toggle', ({ target }) => {
+  if (!target.matches('.task__menu') || target.open) return;
+  const id = target.closest('.task')?.dataset.id;
+  if (id && !visibleTasks().some((task) => task.id === id)) render();
+}, true);
 
 function selectDay(date) {
   day = date;

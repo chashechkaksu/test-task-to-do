@@ -268,3 +268,17 @@ test('без даты задача ставится на сегодня, выб�
   await expect(cards(page).first().locator('.task__due')).toHaveText('сегодня');
   await expect(cards(page).nth(1).locator('.task__due')).not.toHaveText('сегодня');
 });
+
+test('сначала открыт фильтр «Сегодня», кнопки идут по близости срока', async ({ page }) => {
+  await expect(page.locator('.filters__button')).toHaveText(['Сегодня', 'Завтра', 'Неделя', 'Все', 'Активные', 'Выполненные', 'Просроченные']);
+  await expect(page.getByRole('button', { name: 'Сегодня', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('стикер не исчезает, пока в его меню меняют срок, и уходит после закрытия', async ({ page }) => {
+  await add(page, 'Отчёт');
+  await openMenu(page, 'Отчёт');
+  await page.getByLabel('Срок задачи «Отчёт»').fill(day(-1));
+  await expect(cards(page)).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(cards(page)).toHaveCount(0);
+});

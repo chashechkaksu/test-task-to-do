@@ -2,6 +2,7 @@
 // дату можно набрать с клавиатуры, а на телефоне открывается системный выбор.
 import { addMonths, dateByKey, fullDate, monthGrid, monthTitle } from '../core/calendar.js';
 import { isDate, toDateString } from '../core/dates.js';
+import { createMonthYear } from './monthyear.js';
 
 export function createDatePicker(panel) {
   const title = panel.querySelector('.picker__title');
@@ -19,10 +20,13 @@ export function createDatePicker(panel) {
     return button;
   });
 
+  const showMonthYear = createMonthYear(panel.querySelector('.monthyear'), (months) => move(addMonths(current, months)));
+
   function render() {
     const today = toDateString(new Date());
     const month = current.slice(0, 7);
     title.textContent = monthTitle(current);
+    showMonthYear(current);
     monthGrid(current).forEach((value, index) => {
       const button = days[index];
       button.dataset.date = value;

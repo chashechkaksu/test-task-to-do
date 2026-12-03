@@ -1,3 +1,5 @@
+@use '../abstracts/mixins' as *;
+
 .picker {
   position: fixed;
   inset: auto;
@@ -19,7 +21,7 @@
   }
 
   &__title {
-    font-size: 1.15rem;
+    @include visually-hidden;
   }
 
   &__button {

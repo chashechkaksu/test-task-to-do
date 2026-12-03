@@ -75,12 +75,12 @@
 
       <div class="filters">
         <div class="filters__group" role="group" aria-label="Какие задачи показать">
-          <button class="filters__button" type="button" data-filter="all" aria-pressed="true">Все</button>
-          <button class="filters__button" type="button" data-filter="active" aria-pressed="false">Активные</button>
-          <button class="filters__button" type="button" data-filter="done" aria-pressed="false">Выполненные</button>
-          <button class="filters__button" type="button" data-filter="today" aria-pressed="false">Сегодня</button>
+          <button class="filters__button" type="button" data-filter="today" aria-pressed="true">Сегодня</button>
           <button class="filters__button" type="button" data-filter="tomorrow" aria-pressed="false">Завтра</button>
           <button class="filters__button" type="button" data-filter="week" aria-pressed="false">Неделя</button>
+          <button class="filters__button" type="button" data-filter="all" aria-pressed="false">Все</button>
+          <button class="filters__button" type="button" data-filter="active" aria-pressed="false">Активные</button>
+          <button class="filters__button" type="button" data-filter="done" aria-pressed="false">Выполненные</button>
           <button class="filters__button" type="button" data-filter="overdue" aria-pressed="false">Просроченные</button>
         </div>
         <p class="filters__count"></p>
@@ -91,6 +91,7 @@
         <div class="month__head">
           <button class="month__button" type="button" data-shift="-1" aria-label="Предыдущий месяц">‹</button>
           <h2 class="month__title" aria-live="polite"></h2>
+          <div class="monthyear"></div>
           <button class="month__button" type="button" data-shift="1" aria-label="Следующий месяц">›</button>
           <button class="month__button month__today" type="button">Переключиться на сегодня</button>
         </div>
@@ -136,6 +137,7 @@
     <div class="picker__head">
       <button class="picker__button" type="button" data-shift="-1" aria-label="Предыдущий месяц">‹</button>
       <p class="picker__title" aria-live="polite"></p>
+      <div class="monthyear"></div>
       <button class="picker__button" type="button" data-shift="1" aria-label="Следующий месяц">›</button>
     </div>
     <div class="picker__week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>

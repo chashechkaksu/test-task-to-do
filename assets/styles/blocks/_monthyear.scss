@@ -1,0 +1,18 @@
+@use '../abstracts/mixins' as *;
+
+// месяц и год в шапке обоих календарей
+.monthyear {
+  display: flex;
+  gap: 0.25rem;
+
+  &__select {
+    @include control;
+
+    padding-inline: 0.5rem;
+    background: transparent;
+
+    &::picker(select) {
+      max-height: 16rem;
+    }
+  }
+}

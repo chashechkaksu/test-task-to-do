@@ -23,16 +23,7 @@ $line: color-mix(in srgb, var(--ink) 18%, transparent);
   }
 
   &__title {
-    min-width: 10rem;
-    font-weight: 400;
-    font-size: 1.4rem;
-    text-align: center;
-
-    @include mobile {
-      flex: 1;
-      min-width: 0;
-      font-size: 1.15rem;
-    }
+    @include visually-hidden;
   }
 
   &__button {

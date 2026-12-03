@@ -61,3 +61,27 @@ test('Esc в открытом списке приоритетов не закр�
   await page.keyboard.press('Escape');
   await expect(page.locator('.task__menu')).toHaveAttribute('open', '');
 });
+
+test('месяц и год выбираются из списков, в своём календаре и в большом', async ({ page }) => {
+  await page.locator('.add .date__button').click();
+  await picker(page).getByLabel('Год', { exact: true }).selectOption('2028');
+  await picker(page).getByLabel('Месяц', { exact: true }).selectOption({ label: 'Март' });
+  await expect(picker(page)).toBeVisible();
+  await picker(page).getByRole('button', { name: '8 марта 2028', exact: true }).click();
+  await expect(page.getByLabel('Срок новой задачи')).toHaveValue('2028-03-08');
+
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  const month = page.locator('.month');
+  await month.getByLabel('Год', { exact: true }).selectOption('2027');
+  await month.getByLabel('Месяц', { exact: true }).selectOption({ label: 'Май' });
+  await expect(month.locator('.month__title')).toHaveText('Май 2027');
+  await expect(month.getByLabel('Год', { exact: true })).toHaveValue('2027');
+});
+
+test('список месяцев открывается внутри календаря и не закрывает его', async ({ page }) => {
+  await page.locator('.add .date__button').click();
+  await picker(page).getByLabel('Месяц', { exact: true }).click();
+  await page.getByRole('option', { name: 'Июнь' }).click();
+  await expect(picker(page)).toBeVisible();
+  await expect(picker(page).locator('.picker__title')).toHaveText('Июнь 2026');
+});

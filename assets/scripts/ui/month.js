@@ -2,6 +2,7 @@
 import { addMonths, dateByKey, fullDate, monthGrid, monthTitle, calendarLanes } from '../core/calendar.js';
 import { hueColor } from '../core/colors.js';
 import { isDate, isOverdue, toDateString } from '../core/dates.js';
+import { createMonthYear } from './monthyear.js';
 
 export function createMonth(section, { onSelect, holidays, onHolidays }) {
   const title = section.querySelector('.month__title');
@@ -19,6 +20,7 @@ export function createMonth(section, { onSelect, holidays, onHolidays }) {
 
   const select = (date) => isDate(date) && onSelect(date);
   const focusSelected = () => grid.querySelector('[tabindex="0"]').focus();
+  const showMonthYear = createMonthYear(section.querySelector('.monthyear'), (months) => select(addMonths(selected, months)));
 
   section.addEventListener('click', ({ target }) => {
     const button = target.closest('button');
@@ -81,6 +83,7 @@ export function createMonth(section, { onSelect, holidays, onHolidays }) {
     selected = date;
     const today = toDateString(new Date());
     title.textContent = monthTitle(selected);
+    showMonthYear(selected);
     section.querySelector('.month__today').hidden = selected === today;
 
     const days = monthGrid(selected);

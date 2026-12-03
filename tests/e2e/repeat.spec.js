@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
     if (localStorage.getItem('todo.tasks') === null) localStorage.setItem('todo.tasks', '[]');
   });
   await page.goto('/');
+  await page.getByRole('button', { name: 'Все', exact: true }).click();
   await page.getByLabel('Новая задача').fill('Полить');
   await page.getByLabel('Новая задача').press('Enter');
   await page.getByLabel('Действия с задачей «Полить»').click();
