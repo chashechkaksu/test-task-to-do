@@ -28,6 +28,7 @@ export function createList(listElement, template) {
     if (task.color === null) card.style.removeProperty('--card');
     else card.style.setProperty('--card', hueColor(task.color));
     card.querySelector('.task__color').setAttribute('aria-label', `Цвет задачи «${task.title}»`);
+    card.querySelector('.task__more').setAttribute('aria-label', `Действия с задачей «${task.title}»`);
     card.querySelector('.task__priority').value = task.priority;
     card.querySelector('.task__priority').setAttribute('aria-label', `Приоритет задачи «${task.title}»`);
     card.querySelector('.task__edit').setAttribute('aria-label', `Изменить задачу «${task.title}»`);

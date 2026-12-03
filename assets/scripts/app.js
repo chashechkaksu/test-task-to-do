@@ -94,6 +94,7 @@ $('.side__colors').addEventListener('click', () => colors.open());
 const idOf = (element) => element.closest('.task').dataset.id;
 
 function startEditing(card) {
+  card.querySelector('.task__menu').open = false;
   editTitle(card, (title) => update(renameTask(tasks, card.dataset.id, title)));
 }
 
@@ -133,6 +134,20 @@ list.addEventListener('click', ({ target }) => {
     keepFocus(card, () => update(removeTask(tasks, removed.id)));
     showToast(`Удалено: «${removed.title}»`, () => update(restoreTask(tasks, removed)));
   }
+});
+
+list.addEventListener('keydown', ({ key, target }) => {
+  const menu = target.closest('.task__menu');
+  if (key !== 'Escape' || !menu?.open) return;
+  menu.open = false;
+  menu.querySelector('.task__more').focus();
+});
+
+// открытое меню закрывается кликом мимо него
+document.addEventListener('click', ({ target }) => {
+  document.querySelectorAll('.task__menu[open]').forEach((menu) => {
+    if (!menu.contains(target)) menu.open = false;
+  });
 });
 
 list.addEventListener('dblclick', ({ target }) => {

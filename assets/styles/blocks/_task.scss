@@ -16,8 +16,8 @@ $tapes: (
   flex-direction: column;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 13rem;
-  padding: 2rem 1rem 0.75rem;
+  min-height: 11rem;
+  padding: 2rem 1rem 0.5rem;
   background: var(--card) repeating-linear-gradient(transparent 0 27px, #0000000d 27px 28px);
   color: var(--note-ink);
   rotate: -2deg;
@@ -26,7 +26,7 @@ $tapes: (
   @include sheet-shadow;
 
   @include mobile {
-    min-height: 9rem;
+    min-height: 7rem;
   }
 
   // появление только что добавленной карточки
@@ -186,6 +186,31 @@ $tapes: (
     padding-inline: 0.4rem;
     background: #fff9;
     color: var(--note-ink);
+  }
+
+  &__menu {
+    margin-top: auto;
+  }
+
+  &__more {
+    display: grid;
+    place-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: auto;
+    border-radius: 6px;
+    font-size: 1.5rem;
+    line-height: 1;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      background: #0000000d;
+    }
   }
 
   &__actions {

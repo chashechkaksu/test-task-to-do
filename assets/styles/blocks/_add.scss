@@ -6,12 +6,22 @@
   gap: 0.5rem;
   margin-bottom: 1rem;
 
+  // на телефоне: поле во всю ширину, под ним приоритет и срок в одну строку
+  @include mobile {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   &__input {
     flex: 1 1 12rem;
     min-width: 0;
     background: var(--paper);
 
     @include control;
+
+    @include mobile {
+      grid-column: 1 / -1;
+    }
 
     &::placeholder {
       color: color-mix(in srgb, var(--ink) 70%, transparent);
@@ -21,21 +31,15 @@
   &__priority {
     @include control;
 
+    min-width: 0;
     background: var(--paper);
-
-    @include mobile {
-      flex: 1 1 100%;
-    }
   }
 
   &__due {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-
-    @include mobile {
-      flex: 1 1 100%;
-    }
+    min-width: 0;
   }
 
   &__date {
@@ -54,7 +58,7 @@
     color: var(--on-accent);
 
     @include mobile {
-      flex: 1 1 100%;
+      grid-column: 1 / -1;
     }
   }
 }

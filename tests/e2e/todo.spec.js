@@ -19,6 +19,7 @@ const add = async (page, title) => {
   await page.getByLabel('Новая задача').press('Enter');
 };
 const cards = (page) => page.locator('.task');
+const openMenu = (page, title) => page.getByLabel(`Действия с задачей «${title}»`).click();
 
 test('добавляет, отмечает, удаляет и помнит список после перезагрузки', async ({ page }) => {
   await expect(page.getByText('Задач пока нет')).toBeVisible();
@@ -32,6 +33,7 @@ test('добавляет, отмечает, удаляет и помнит сп�
   await expect(page.getByRole('checkbox', { name: 'Купить хлеб' })).toBeChecked();
   await expect(page.getByRole('status')).toHaveText('Сделано 1 из 2');
 
+  await openMenu(page, 'Купить хлеб');
   await page.getByRole('button', { name: 'Удалить задачу «Купить хлеб»' }).click();
   await page.reload();
   await expect(cards(page)).toHaveCount(1);
@@ -77,6 +79,7 @@ test('приоритет меняет цвет карточки и сохран�
   await expect(cards(page)).toHaveClass(/task--high/);
   await expect(page.getByLabel('Приоритет новой задачи')).toHaveValue('none');
 
+  await openMenu(page, 'Срочное');
   await page.getByLabel('Приоритет задачи «Срочное»').selectOption('low');
   await page.reload();
   await expect(cards(page)).toHaveClass(/task--low/);
@@ -93,11 +96,13 @@ test('редактирование: Enter сохраняет, Esc отменяе
   await expect(page.locator('.task__title')).toHaveText('Новое');
   await expect(page.getByRole('checkbox', { name: 'Новое' })).not.toBeChecked();
 
+  await openMenu(page, 'Новое');
   await page.getByRole('button', { name: 'Изменить задачу «Новое»' }).click();
   await field.fill('Лишнее');
   await field.press('Escape');
   await expect(page.locator('.task__title')).toHaveText('Новое');
 
+  await openMenu(page, 'Новое');
   await page.getByRole('button', { name: 'Изменить задачу «Новое»' }).click();
   await field.fill('   ');
   await field.press('Enter');
@@ -124,6 +129,7 @@ test('фильтры и счётчик', async ({ page }) => {
 
 test('удаление можно отменить, порядок сохраняется', async ({ page }) => {
   for (const title of ['Раз', 'Два', 'Три']) await add(page, title);
+  await openMenu(page, 'Два');
   await page.getByRole('button', { name: 'Удалить задачу «Два»' }).click();
   await expect(cards(page)).toHaveCount(2);
   await page.getByRole('button', { name: 'Отменить' }).click();
@@ -219,6 +225,7 @@ test('срок сохраняется, просрочка выделяется, 
   await page.getByLabel('Срок новой задачи').fill(day(0));
   await add(page, 'Сегодняшняя');
   await add(page, 'Без срока');
+  await openMenu(page, 'Без срока');
   await page.getByLabel('Срок задачи «Без срока»').fill(day(-1));
 
   const late = cards(page).filter({ hasText: 'Без срока' });

@@ -18,7 +18,8 @@ export function editTitle(card, onSave) {
     field.remove();
     card.classList.remove('task--editing');
     if (save) onSave(field.value.replace(/\s*\n\s*/g, ' '));
-    if (returnFocus) card.querySelector('.task__edit').focus();
+    // меню закрыто, поэтому фокус возвращается на кнопку «⋯»
+    if (returnFocus) card.querySelector('.task__more').focus();
   }
 
   field.addEventListener('keydown', (event) => {

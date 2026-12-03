@@ -12,11 +12,22 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+
+    // на телефоне одна строка с прокруткой вбок
+    @include mobile {
+      flex-wrap: nowrap;
+      width: 100%;
+      min-width: 0;
+      padding: 4px; // чтобы рамка фокуса не обрезалась
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
   }
 
   &__button {
     @include control;
 
+    flex: none;
     background: var(--paper);
 
     &[aria-pressed='true'] {

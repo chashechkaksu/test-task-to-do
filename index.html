@@ -102,17 +102,20 @@
         <span class="task__title" dir="auto"></span>
       </div>
       <p class="task__due" hidden></p>
-      <div class="task__actions">
-        <select class="task__priority">
-          <option value="none">Без приоритета</option>
-          <option value="high">Важно</option>
-          <option value="medium">Средне</option>
-          <option value="low">Не горит</option>
-        </select>
-        <input class="task__date" type="date" min="2000-01-01" max="2099-12-31">
-        <button class="task__button task__edit" type="button">Изменить</button>
-        <button class="task__button task__delete" type="button">Удалить</button>
-      </div>
+      <details class="task__menu">
+        <summary class="task__more">⋯</summary>
+        <div class="task__actions">
+          <select class="task__priority">
+            <option value="none">Без приоритета</option>
+            <option value="high">Важно</option>
+            <option value="medium">Средне</option>
+            <option value="low">Не горит</option>
+          </select>
+          <input class="task__date" type="date" min="2000-01-01" max="2099-12-31">
+          <button class="task__button task__edit" type="button">Изменить</button>
+          <button class="task__button task__delete" type="button">Удалить</button>
+        </div>
+      </details>
     </li>
   </template>
 </body>
