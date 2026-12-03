@@ -253,3 +253,10 @@ test('поиск, и новая задача не прячется за ним',
   await expect(page.getByLabel('Поиск по задачам')).toHaveValue('');
   await expect(cards(page)).toHaveCount(3);
 });
+
+test('фильтр «Завтра»', async ({ page }) => {
+  await add(page, 'Врач завтра');
+  await add(page, 'Сейчас сегодня');
+  await page.getByRole('button', { name: 'Завтра', exact: true }).click();
+  await expect(page.locator('.task__title')).toHaveText(['Врач']);
+});

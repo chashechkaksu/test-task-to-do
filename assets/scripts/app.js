@@ -30,6 +30,7 @@ const EMPTY = {
   active: 'Активных задач нет. Можно отдохнуть.',
   done: 'Выполненных задач пока нет.',
   today: 'На сегодня задач нет.',
+  tomorrow: 'На завтра задач нет.',
   week: 'На эту неделю задач нет.',
   overdue: 'Просроченных задач нет. Отлично!',
 };
@@ -340,8 +341,9 @@ const commands = [
   { id: 'active', name: 'Активные задачи', keys: '4', run: () => showFilter('active') },
   { id: 'done', name: 'Выполненные задачи', keys: '5', run: () => showFilter('done') },
   { id: 'today', name: 'Задачи на сегодня', keys: '6', run: () => showFilter('today') },
-  { id: 'week', name: 'Задачи на неделю', keys: '7', run: () => showFilter('week') },
-  { id: 'overdue', name: 'Просроченные задачи', keys: '8', run: () => showFilter('overdue') },
+  { id: 'tomorrow', name: 'Задачи на завтра', keys: '7', run: () => showFilter('tomorrow') },
+  { id: 'week', name: 'Задачи на неделю', keys: '8', run: () => showFilter('week') },
+  { id: 'overdue', name: 'Просроченные задачи', keys: '9', run: () => showFilter('overdue') },
   { id: 'colors', name: 'Цвета темы', keys: 'C', run: () => colors.open() },
 ];
 

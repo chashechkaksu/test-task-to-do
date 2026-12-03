@@ -1,6 +1,8 @@
 @use '../abstracts/mixins' as *;
 
 // большой календарь на листе бумаги
+$line: color-mix(in srgb, var(--ink) 18%, transparent);
+
 .month {
   margin-bottom: 1.5rem;
   padding: 0.75rem;
@@ -48,11 +50,13 @@
   &__days {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
+  }
 
-    @include mobile {
-      gap: 2px;
-    }
+  // сплошная таблица без промежутков: полоски идут по ней ровно
+  &__days {
+    overflow: hidden;
+    border: solid $line;
+    border-width: 1px 0 0 1px;
   }
 
   &__week {
@@ -69,8 +73,9 @@
     min-width: 0;
     min-height: 6.5rem;
     padding: 0.25rem;
-    border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-    border-radius: 8px;
+    border: solid $line;
+    border-width: 0 1px 1px 0;
+    border-radius: 0;
     background: transparent;
     text-align: left;
 
@@ -84,7 +89,9 @@
       background: color-mix(in srgb, var(--accent) 10%, transparent);
     }
 
-    &--other {
+    // дни соседних месяцев: бледные число и подпись, полоски остаются яркими
+    &--other .month__number,
+    &--other .month__holiday {
       opacity: 0.45;
     }
 
@@ -93,9 +100,19 @@
       color: var(--on-accent);
     }
 
+    // тень внутрь не сдвигает содержимое, в отличие от толстой рамки
     &[aria-pressed='true'] {
-      border: 2px solid var(--accent);
       background: color-mix(in srgb, var(--accent) 12%, transparent);
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    // нажатая клетка не должна сжиматься внутри таблицы
+    &:active {
+      scale: 1;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
     }
   }
 
@@ -171,20 +188,22 @@
 
     // полоска продолжается: до края клетки и середины промежутка, без скругления
     &--from-before {
-      margin-left: calc(-0.25rem - 3px);
+      margin-left: -0.25rem;
       border-top-left-radius: 0;
       border-bottom-left-radius: 0;
     }
 
     &--goes-on {
-      margin-right: calc(-0.25rem - 3px);
+      margin-right: calc(-0.25rem - 1px);
       border-top-right-radius: 0;
       border-bottom-right-radius: 0;
     }
 
+    // не opacity: сквозь прозрачную полоску просвечивала бы сетка
     &--done {
+      background: color-mix(in srgb, var(--chip) 45%, var(--paper));
+      color: color-mix(in srgb, var(--ink) 65%, var(--paper));
       text-decoration: line-through;
-      opacity: 0.6;
     }
 
     &--overdue {

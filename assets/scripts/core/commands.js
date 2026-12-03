@@ -11,8 +11,9 @@ const SINGLE = {
   Digit4: 'active',
   Digit5: 'done',
   Digit6: 'today',
-  Digit7: 'week',
-  Digit8: 'overdue',
+  Digit7: 'tomorrow',
+  Digit8: 'week',
+  Digit9: 'overdue',
 };
 
 // typing: фокус в поле ввода, там одиночные клавиши — это текст

@@ -52,6 +52,7 @@ export function setPriority(tasks, id, priority) {
 
 export function filterTasks(tasks, filter, today = toDateString(new Date())) {
   if (filter === 'today') return tasks.filter((task) => task.due === today);
+  if (filter === 'tomorrow') return tasks.filter((task) => task.due === addDays(today, 1));
   if (filter === 'week') {
     const last = addDays(today, 6);
     return tasks.filter((task) => task.due !== null && task.due >= today && task.due <= last);

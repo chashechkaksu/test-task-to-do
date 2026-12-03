@@ -57,7 +57,9 @@ export function createMonth(section, { onSelect, holidays, onHolidays }) {
     item.classList.toggle('month__task--goes-on', !ends);
     item.classList.toggle('month__task--done', task.done);
     item.classList.toggle('month__task--overdue', isOverdue(task, today));
-    item.style.setProperty('--chip', task.color === null ? `var(--${task.priority})` : hueColor(task.color));
+    item.style.setProperty('--chip', task.color !== null ? hueColor(task.color)
+      // белая задача без приоритета потерялась бы на бумаге
+      : task.priority === 'none' ? 'color-mix(in srgb, var(--accent) 28%, var(--none))' : `var(--${task.priority})`);
     item.textContent = label ? task.title : '';
     return item;
   }

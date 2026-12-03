@@ -68,3 +68,10 @@ describe('сроки и поиск', () => {
     ['нет такого', []],
   ])('поиск %j', (query, expected) => expect(ids(searchTasks(tasks, query))).toEqual(expected));
 });
+
+describe('фильтр «завтра»', () => {
+  it('показывает только задачи со сроком на следующий день, в том числе через границу года', () => {
+    const tasks = [{ id: 'a', due: '2026-12-31' }, { id: 'b', due: '2027-01-01' }, { id: 'c', due: null }];
+    expect(filterTasks(tasks, 'tomorrow', '2026-12-31').map((task) => task.id)).toEqual(['b']);
+  });
+});
