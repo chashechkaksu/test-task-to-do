@@ -1,3 +1,4 @@
+import { newId } from './id.js';
 import { coversDay } from './calendar.js';
 import { toHue } from './colors.js';
 import { addDays, isDate, isOverdue, toDateString } from './dates.js';
@@ -11,7 +12,7 @@ export const PRIORITIES = ['none', 'low', 'medium', 'high'];
 // Array.from режет по символам, а не по половинкам эмодзи
 export const normalizeTitle = (title) => Array.from(title.trim()).slice(0, MAX_TITLE).join('');
 
-export function createTask(title, { id = crypto.randomUUID(), now = new Date(), order = 0 } = {}) {
+export function createTask(title, { id = newId(), now = new Date(), order = 0 } = {}) {
   return {
     id,
     title,
@@ -81,7 +82,8 @@ export function setDue(tasks, id, value) {
   const due = value || null;
   const task = tasks.find((item) => item.id === id);
   if (!task || task.due === due || (due !== null && !isDate(due))) return tasks;
-  return tasks.map((item) => (item === task ? { ...item, due, ...(item.repeatDay && { repeatDay: null }) } : item));
+  const start = due && task.start > due ? due : task.start;
+  return tasks.map((item) => (item === task ? { ...item, start, due, ...(item.repeatDay && { repeatDay: null }) } : item));
 }
 
 const forSearch = (text) => text.trim().toLowerCase().replaceAll('ё', 'е');

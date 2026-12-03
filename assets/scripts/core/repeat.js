@@ -1,4 +1,5 @@
 // Повторяющиеся задачи
+import { newId as randomId } from './id.js';
 import { addMonths } from './calendar.js';
 import { addDays, toDateString } from './dates.js';
 import { toggleTask } from './tasks.js';
@@ -28,11 +29,12 @@ export function setRepeat(tasks, id, value, today = toDateString(new Date())) {
   const task = tasks.find((item) => item.id === id);
   if (!task || task.repeat === repeat || (repeat && !REPEATS.includes(repeat))) return tasks;
   const due = repeat ? task.due ?? today : task.due;
-  return tasks.map((item) => (item === task ? { ...item, repeat, due, ...(item.repeatDay && { repeatDay: null }) } : item));
+  const start = due && task.start > due ? due : task.start;
+  return tasks.map((item) => (item === task ? { ...item, repeat, start, due, ...(item.repeatDay && { repeatDay: null }) } : item));
 }
 
 // отмечает задачу; у повторяющейся повтор «переезжает» в новую копию
-export function completeTask(tasks, id, { today = toDateString(new Date()), newId = () => crypto.randomUUID() } = {}) {
+export function completeTask(tasks, id, { today = toDateString(new Date()), newId = randomId } = {}) {
   const task = tasks.find((item) => item.id === id);
   if (!task) return tasks;
   const repeats = !task.done && task.repeat !== null;

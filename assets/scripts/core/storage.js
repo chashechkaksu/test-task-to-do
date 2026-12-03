@@ -19,6 +19,7 @@ export function restore(item) {
   task.color = toHue(task.color);
   if (!isDate(task.due)) task.due = null;
   if (!isDate(task.start)) task.start = null;
+  if (task.start && task.due && task.start > task.due) task.start = task.due;
   if (!REPEATS.includes(task.repeat)) task.repeat = null;
   const { repeatDay } = task;
   if (repeatDay !== undefined && !(Number.isInteger(repeatDay) && repeatDay >= 1 && repeatDay <= 31)) task.repeatDay = null;

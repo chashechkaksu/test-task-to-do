@@ -25,6 +25,30 @@
     }
   }
 
+  // подсказки срока под полем
+  &__chips {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+
+    &:empty {
+      display: none;
+    }
+
+    @include mobile {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__chip {
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+    border: 1px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+    border-radius: 2rem;
+    background: var(--paper);
+  }
+
   &__literal {
     min-height: 2.75rem;
     border: 0;

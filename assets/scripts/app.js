@@ -1,10 +1,11 @@
 // Точка входа: связывает логику, хранилище и страницу
+import { newId } from './core/id.js';
 import { coversDay, fullDate } from './core/calendar.js';
 import { hotkeyFor } from './core/commands.js';
 import { SETTINGS_KEY } from './core/colors.js';
-import { formatDue, toDateString } from './core/dates.js';
+import { formatDue, isDate, toDateString } from './core/dates.js';
 import { createHolidays } from './core/holidays.js';
-import { parseInput } from './core/parse.js';
+import { parseInput, suggestDates } from './core/parse.js';
 import { countedTasks, plantStage } from './core/progress.js';
 import { completeTask, setRepeat } from './core/repeat.js';
 import { sampleTasks } from './core/samples.js';
@@ -207,7 +208,31 @@ function readInput() {
   return literal ? { title: input.value, due: null, priority: null } : parseInput(input.value, today);
 }
 
+// кнопки-подсказки: только пока срок не задан ни текстом, ни полем
+function showChips() {
+  const free = !literal && !form.elements.due.value;
+  const options = free ? suggestDates(input.value, toDateString(new Date())) : [];
+  $('.add__chips').replaceChildren(...options.map(({ text, label }) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'add__chip';
+    chip.textContent = label;
+    chip.dataset.text = text;
+    chip.setAttribute('aria-label', `Добавить срок: ${label}`);
+    return chip;
+  }));
+}
+
+$('.add__chips').addEventListener('click', ({ target }) => {
+  if (!target.dataset.text) return;
+  input.value = target.dataset.text.slice(0, input.maxLength);
+  showHint();
+  input.focus();
+});
+form.elements.due.addEventListener('change', () => showChips());
+
 function showHint() {
+  showChips();
   const { due, priority } = readInput();
   const parts = [];
   if (due) parts.push(`Срок: ${formatDue(due, toDateString(new Date()))}`);
@@ -228,19 +253,16 @@ $('.add__literal').addEventListener('click', () => {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  const id = crypto.randomUUID();
+  const id = newId();
   const parsed = readInput();
   let next = addTask(tasks, parsed.title, { id });
   if (next !== tasks) {
     // написанное в тексте важнее значений в полях
     next = setPriority(next, id, parsed.priority ?? form.elements.priority.value);
-    next = setDue(next, id, parsed.due ?? form.elements.due.value);
+    next = setDue(next, id, parsed.due ?? (form.elements.due.value || toDateString(new Date())));
     const { due } = next.find((task) => task.id === id);
-    // в календаре переходим к дню новой задачи; без срока показываем стикеры
-    if (view === 'month') {
-      if (due) day = due;
-      else view = 'board';
-    }
+    // в календаре переходим к дню новой задачи
+    if (view === 'month') day = due;
     // если новая задача не попадает в текущий вид или поиск, показываем все
     if (!visibleTasks(next).some((task) => task.id === id)) {
       filter = 'all';
@@ -261,10 +283,10 @@ function check(card) {
   keepFocus(card, () => update(completeTask(tasks, card.dataset.id)));
   if (tasks.length === before.length) return;
   const created = tasks.at(-1);
-  // отмена: прежняя задача возвращается, копия исчезает
+  // отмена возвращает только отметку и повтор: правки, сделанные после, остаются
+  const { id, done, repeat } = before.find((task) => task.id === card.dataset.id);
   showToast(`Следующий повтор: ${formatDue(created.due, toDateString(new Date()))}`, () => {
-    const original = before.find((task) => task.id === card.dataset.id);
-    update(removeTask(tasks, created.id).map((task) => (task.id === original.id ? original : task)));
+    update(removeTask(tasks, created.id).map((task) => (task.id === id ? { ...task, done, repeat } : task)));
   });
 }
 
@@ -278,8 +300,10 @@ list.addEventListener('change', ({ target }) => {
   if (target.matches('.task__start')) {
     const card = target.closest('.task');
     keepFocus(card, () => update(setStart(tasks, card.dataset.id, target.value)));
-    // начало позже срока поправляется: поле должно показать это
-    target.value = tasks.find((task) => task.id === card.dataset.id)?.start ?? '';
+    // начало позже срока поправляется: поле должно показать это.
+    // Недонабранную дату не трогаем, иначе её нельзя ввести с клавиатуры
+    const start = tasks.find((task) => task.id === card.dataset.id)?.start;
+    if (start && isDate(target.value) && target.value !== start) target.value = start;
   }
   if (target.matches('.task__date')) {
     keepFocus(target.closest('.task'), () => update(setDue(tasks, idOf(target), target.value)));

@@ -386,6 +386,27 @@ button:active {
     grid-column: 1/-1;
   }
 }
+.add__chips {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.add__chips:empty {
+  display: none;
+}
+@media (max-width: 48rem) {
+  .add__chips {
+    grid-column: 1/-1;
+  }
+}
+.add__chip {
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+  border: 1px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+  border-radius: 2rem;
+  background: var(--paper);
+}
 .add__literal {
   min-height: 2.75rem;
   border: 0;

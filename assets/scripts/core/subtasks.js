@@ -1,3 +1,4 @@
+import { newId } from './id.js';
 import { normalizeTitle } from './tasks.js';
 
 // Подзадачи («шаги»): чистые функции, как и в tasks.js
@@ -11,7 +12,7 @@ function withSubtasks(tasks, taskId, change) {
   return tasks.map((item) => (item === task ? { ...item, subtasks } : item));
 }
 
-export function addSubtask(tasks, taskId, title, { id = crypto.randomUUID() } = {}) {
+export function addSubtask(tasks, taskId, title, { id = newId() } = {}) {
   const clean = normalizeTitle(title);
   if (!clean) return tasks;
   return withSubtasks(tasks, taskId, (steps) => [...steps, { id, title: clean, done: false }]);

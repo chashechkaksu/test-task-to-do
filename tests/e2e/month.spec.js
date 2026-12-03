@@ -28,18 +28,18 @@ const day = (page, name) => month(page).getByRole('button', { name: new RegExp(`
 test('календарь показывает задачи по срокам, а под ним карточки выбранного дня', async ({ page }) => {
   await page.getByLabel('Срок новой задачи').fill('2026-12-15');
   await add(page, '<i>Врач</i>');
-  await add(page, 'Без срока');
+  await add(page, 'Сегодняшняя');
   await expect(month(page)).toBeHidden();
 
   await page.getByRole('button', { name: 'Календарь', exact: true }).click();
   await expect(page.locator('.month__title')).toHaveText('Декабрь 2026');
   await expect(page.locator('.filters')).toBeHidden();
   // задача тянется с сегодняшнего дня до срока
-  await expect(page.locator('.task__title')).toHaveText(['<i>Врач</i>']);
+  await expect(page.locator('.task__title')).toHaveText(['<i>Врач</i>', 'Сегодняшняя']);
   await expect(day(page, '10 декабря').locator('.month__task')).toHaveCount(1);
   await expect(day(page, '16 декабря').locator('.month__task')).toHaveCount(0);
   await expect(day(page, '15 декабря')).toHaveAttribute('aria-label', '15 декабря 2026, задач: 1');
-  await expect(day(page, '3 декабря').locator('.month__task')).toHaveText('<i>Врач</i>');
+  await expect(day(page, '3 декабря').locator('.month__task')).toHaveText(['<i>Врач</i>', 'Сегодняшняя']);
 
   await day(page, '15 декабря').click();
   await expect(page.locator('.task__title')).toHaveText(['<i>Врач</i>']);
@@ -68,11 +68,11 @@ test('по дням и месяцам можно ходить с клавиат�
   await expect(day(page, '3 декабря')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('задача без срока из календаря не теряется', async ({ page }) => {
+test('задача из календаря с пустым полем срока попадает на сегодня', async ({ page }) => {
   await page.getByRole('button', { name: 'Календарь', exact: true }).click();
   await page.getByLabel('Срок новой задачи').fill('');
   await add(page, 'Когда-нибудь');
-  await expect(month(page)).toBeHidden();
+  await expect(day(page, '3 декабря')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.task__title')).toHaveText(['Когда-нибудь']);
 });
 

@@ -260,3 +260,11 @@ test('фильтр «Завтра»', async ({ page }) => {
   await page.getByRole('button', { name: 'Завтра', exact: true }).click();
   await expect(page.locator('.task__title')).toHaveText(['Врач']);
 });
+
+test('без даты задача ставится на сегодня, выбранная дата важнее', async ({ page }) => {
+  await add(page, 'Без даты');
+  await page.getByLabel('Срок новой задачи').fill(day(5));
+  await add(page, 'С датой');
+  await expect(cards(page).first().locator('.task__due')).toHaveText('сегодня');
+  await expect(cards(page).nth(1).locator('.task__due')).not.toHaveText('сегодня');
+});

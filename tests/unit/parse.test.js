@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseInput } from '../../assets/scripts/core/parse.js';
+import { parseInput, suggestDates } from '../../assets/scripts/core/parse.js';
 
 const today = '2026-12-03'; // четверг
 const parse = (text) => parseInput(text, today);
@@ -32,5 +32,70 @@ describe('разбор ввода', () => {
     'Ура!',
   ])('оставляет как есть: %s', (text) => {
     expect(parse(text)).toEqual({ title: text, due: null, priority: null });
+  });
+});
+
+describe('приоритет без восклицательного знака', () => {
+  it.each([
+    ['купить хлеб завтра важно', 'high'],
+    ['купить хлеб Средне завтра', 'medium'],
+    ['купить хлеб не горит завтра', 'low'],
+  ])('%s', (text, priority) => {
+    expect(parseInput(text, '2026-12-03')).toEqual({ title: 'купить хлеб', due: '2026-12-04', priority });
+  });
+
+  it.each(['неважно', 'важно', 'Это важное'])('оставляет как есть: %s', (text) => {
+    expect(parseInput(text, '2026-12-03')).toEqual({ title: text, due: null, priority: null });
+  });
+});
+
+describe('даты словами', () => {
+  const today = '2026-12-03';
+
+  it.each([
+    ['Врач 15 декабря', '2026-12-15'],
+    ['Врач до 15 Декабря', '2026-12-15'],
+    ['Врач 3 декабря', '2026-12-03'],
+    ['Врач 5 марта', '2027-03-05'], // март уже прошёл — следующий год
+    ['Врач 5 марта 2028', '2028-03-05'],
+    ['Врач через 3 дня', '2026-12-06'],
+    ['Врач через 21 день', '2026-12-24'],
+    ['Врач через неделю', '2026-12-10'],
+    ['Врач через 2 недели', '2026-12-17'],
+  ])('%s', (text, due) => {
+    expect(parseInput(text, today)).toEqual({ title: 'Врач', due, priority: null });
+  });
+
+  it.each(['Купить 31 февраля', '15 декабря', 'Собрать 5 мартышек'])('оставляет как есть: %s', (text) => {
+    expect(parseInput(text, today)).toEqual({ title: text, due: null, priority: null });
+  });
+});
+
+describe('подсказки при наборе', () => {
+  const today = '2026-12-03';
+  const values = (text) => suggestDates(text, today).map((item) => item.text);
+
+  it('после числа предлагает ближайшие месяцы', () => {
+    expect(values('Врач 15')).toEqual(['Врач 15 декабря', 'Врач 15 января']);
+    expect(values('Врач 2')).toEqual(['Врач 2 января', 'Врач 2 февраля']); // 2 декабря уже прошло
+    expect(values('Врач 31')).toEqual(['Врач 31 декабря', 'Врач 31 января']);
+  });
+
+  it('дописывает начатый месяц', () => {
+    expect(values('Врач 15 дек')).toEqual(['Врач 15 декабря']);
+    expect(values('Врач 8 ма')).toEqual(['Врач 8 марта', 'Врач 8 мая']);
+  });
+
+  it('дописывает начатое слово-дату', () => {
+    expect(values('Врач зав')).toEqual(['Врач завтра']);
+    expect(values('Врач Посл')).toEqual(['Врач послезавтра']);
+    expect(values('Врач сег')).toEqual(['Врач сегодня']);
+    expect(values('Врач чер')).toEqual(['Врач через неделю']);
+  });
+
+  it('у обычного текста, готовой даты и пустой строки подсказок нет', () => {
+    for (const text of ['Врач', 'привет вот так', 'Врач важно', 'Врач за', 'Врач завтра', 'Врач 15 декабря', '  ']) {
+      expect(values(text)).toEqual([]);
+    }
   });
 });
