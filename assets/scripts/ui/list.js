@@ -1,6 +1,8 @@
 // Отрисовка списка. Существующие карточки не пересоздаются,
 // поэтому фокус и анимации не сбиваются.
 
+import { PRIORITIES } from '../core/tasks.js';
+
 export function createList(listElement, template) {
   const cards = new Map(); // id задачи -> <li>
 
@@ -8,6 +10,9 @@ export function createList(listElement, template) {
     const card = template.content.firstElementChild.cloneNode(true);
     card.dataset.id = task.id;
     card.dataset.tape = task.order % 4;
+    card.querySelector('.task__title').id = `title-${task.id}`;
+    // название подписывает флажок, но не переключает его: двойной клик нужен для правки
+    card.querySelector('.task__check').setAttribute('aria-labelledby', `title-${task.id}`);
     return card;
   }
 
@@ -15,9 +20,12 @@ export function createList(listElement, template) {
     // textContent: название никогда не разбирается как HTML
     card.querySelector('.task__title').textContent = task.title;
     card.querySelector('.task__check').checked = task.done;
+    card.querySelector('.task__priority').value = task.priority;
+    card.querySelector('.task__priority').setAttribute('aria-label', `Приоритет задачи «${task.title}»`);
+    card.querySelector('.task__edit').setAttribute('aria-label', `Изменить задачу «${task.title}»`);
     card.querySelector('.task__delete').setAttribute('aria-label', `Удалить задачу «${task.title}»`);
     card.classList.toggle('task--done', task.done);
-    card.classList.toggle(`task--${task.priority}`, task.priority !== 'none');
+    PRIORITIES.forEach((priority) => card.classList.toggle(`task--${priority}`, priority === task.priority));
   }
 
   return function render(tasks) {

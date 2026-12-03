@@ -71,12 +71,11 @@ $tapes: (
     }
   }
 
-  &__label {
+  &__main {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
     min-width: 0;
-    cursor: pointer;
   }
 
   &__check {
@@ -109,13 +108,50 @@ $tapes: (
     opacity: 0.65;
   }
 
-  &__delete {
+  &--editing &__title {
+    display: none;
+  }
+
+  &__field {
+    flex: 1;
+    min-width: 0;
+    min-height: 5rem;
+    padding: 0.25rem 0.5rem;
+    border: 2px dashed currentColor;
+    border-radius: 6px;
+    background: #fff9;
+    color: inherit;
+    font: inherit;
+    font-size: 1.25rem;
+    resize: vertical;
+    field-sizing: content;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  &__priority {
     @include control;
 
-    align-self: flex-end;
+    flex: 1 1 100%;
+    padding-inline: 0.4rem;
+    background: #fff9;
+    color: var(--note-ink);
+    font: inherit;
+  }
+
+  &__button {
+    @include control;
+
+    padding-inline: 0.4rem;
     border-color: transparent;
     background: transparent;
-    font-size: 0.875rem;
     text-decoration: underline;
 
     &:hover {

@@ -39,22 +39,51 @@
 
       <form class="add">
         <input class="add__input" name="title" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Новая задача" placeholder="Что нужно сделать?">
+        <select class="add__priority" name="priority" aria-label="Приоритет новой задачи">
+          <option value="none">Без приоритета</option>
+          <option value="high">Важно</option>
+          <option value="medium">Средне</option>
+          <option value="low">Не горит</option>
+        </select>
         <button class="add__submit" type="submit">Добавить</button>
       </form>
 
+      <div class="filters">
+        <div class="filters__group" role="group" aria-label="Какие задачи показать">
+          <button class="filters__button" type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button class="filters__button" type="button" data-filter="active" aria-pressed="false">Активные</button>
+          <button class="filters__button" type="button" data-filter="done" aria-pressed="false">Выполненные</button>
+        </div>
+        <p class="filters__count"></p>
+      </div>
+
       <p class="board__warning" role="alert" hidden>Браузер не даёт сохранять данные: после перезагрузки список пропадёт.</p>
-      <p class="board__empty" hidden>Задач пока нет. Напишите первую в поле выше.</p>
+      <p class="board__empty" hidden></p>
       <ul class="board__list"></ul>
     </section>
   </main>
 
+  <div class="toast" hidden>
+    <p class="toast__text" aria-live="polite"></p>
+    <button class="toast__undo" type="button">Отменить</button>
+  </div>
+
   <template id="task-template">
     <li class="task">
-      <label class="task__label">
+      <div class="task__main">
         <input class="task__check" type="checkbox">
         <span class="task__title"></span>
-      </label>
-      <button class="task__delete" type="button">Удалить</button>
+      </div>
+      <div class="task__actions">
+        <select class="task__priority">
+          <option value="none">Без приоритета</option>
+          <option value="high">Важно</option>
+          <option value="medium">Средне</option>
+          <option value="low">Не горит</option>
+        </select>
+        <button class="task__button task__edit" type="button">Изменить</button>
+        <button class="task__button task__delete" type="button">Удалить</button>
+      </div>
     </li>
   </template>
 </body>

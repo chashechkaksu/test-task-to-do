@@ -18,6 +18,16 @@
     }
   }
 
+  &__priority {
+    @include control;
+
+    background: var(--paper);
+
+    @include mobile {
+      flex: 1 1 100%;
+    }
+  }
+
   &__submit {
     @include control;
 

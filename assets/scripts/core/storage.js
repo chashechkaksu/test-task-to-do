@@ -1,5 +1,5 @@
 // Сохранение списка. Хранилище передаётся параметром (в браузере это localStorage).
-import { createTask, normalizeTitle } from './tasks.js';
+import { PRIORITIES, createTask, normalizeTitle } from './tasks.js';
 
 export const KEY = 'todo.tasks';
 export const BACKUP_KEY = 'todo.tasks.backup';
@@ -11,6 +11,7 @@ function restore(item) {
   if (!title) return null;
   const task = { ...createTask(title, { id: item.id }), ...item, title };
   task.done = item.done === true;
+  if (!PRIORITIES.includes(task.priority)) task.priority = 'none';
   if (!Array.isArray(task.subtasks)) task.subtasks = [];
   return task;
 }

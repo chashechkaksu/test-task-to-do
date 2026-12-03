@@ -2,6 +2,7 @@
 // Каждая возвращает новый массив и не меняет переданный.
 
 export const MAX_TITLE = 200;
+export const PRIORITIES = ['none', 'low', 'medium', 'high'];
 
 // Array.from режет по символам, а не по половинкам эмодзи
 export const normalizeTitle = (title) => Array.from(title.trim()).slice(0, MAX_TITLE).join('');
@@ -40,3 +41,26 @@ export const toggleTask = (tasks, id) =>
   tasks.map((task) => (task.id === id ? { ...task, done: !task.done } : task));
 
 export const removeTask = (tasks, id) => tasks.filter((task) => task.id !== id);
+
+export function renameTask(tasks, id, title) {
+  const clean = normalizeTitle(title);
+  const task = tasks.find((item) => item.id === id);
+  if (!clean || !task || task.title === clean) return tasks;
+  return tasks.map((item) => (item === task ? { ...item, title: clean } : item));
+}
+
+export function setPriority(tasks, id, priority) {
+  if (!PRIORITIES.includes(priority)) return tasks;
+  return tasks.map((task) => (task.id === id ? { ...task, priority } : task));
+}
+
+export function filterTasks(tasks, filter) {
+  if (filter === 'active') return tasks.filter((task) => !task.done);
+  if (filter === 'done') return tasks.filter((task) => task.done);
+  return tasks;
+}
+
+export function restoreTask(tasks, removed) {
+  if (tasks.some((task) => task.id === removed.id)) return tasks;
+  return [...tasks, removed].sort((a, b) => a.order - b.order);
+}
