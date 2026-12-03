@@ -1372,6 +1372,12 @@ button:active {
 .colors[data-mode=card] .colors__section--theme {
   display: none;
 }
+.colors__message:not(:empty) {
+  margin-top: 0.5rem;
+}
+.colors__section--theme + .colors__row {
+  margin-top: 1rem;
+}
 .colors__heading {
   margin: 0.5rem 0;
   font-weight: 400;

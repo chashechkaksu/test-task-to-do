@@ -10,6 +10,7 @@ import { completeTask, setRepeat } from './core/repeat.js';
 import { sampleTasks } from './core/samples.js';
 import { KEY, isFirstVisit, loadTasks, saveTasks } from './core/storage.js';
 import { addSubtask, removeSubtask, toggleSubtask } from './core/subtasks.js';
+import { mergeTasks } from './core/transfer.js';
 import { addTask, filterTasks, moveTask, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority } from './core/tasks.js';
 import { createColors } from './ui/colors.js';
 import { createCommands } from './ui/commands.js';
@@ -20,6 +21,7 @@ import { createList } from './ui/list.js';
 import { createMonth } from './ui/month.js';
 import { dropPetals, renderPlant } from './ui/plant.js';
 import { createToast } from './ui/toast.js';
+import { createTransfer } from './ui/transfer.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -140,6 +142,23 @@ const colors = createColors({
   onSaveError: () => { $('.board__warning').hidden = false; },
 });
 $('.side__colors').addEventListener('click', () => colors.open());
+
+createTransfer($('.colors'), {
+  getTasks: () => tasks,
+  // возвращает, сколько задач добавилось
+  onImport(incoming) {
+    const next = mergeTasks(tasks, incoming);
+    const added = next.slice(tasks.length);
+    if (!added.length) return 0;
+    $('.colors').hidePopover();
+    showFilter('all'); // чтобы добавленные было видно
+    update(next);
+    showToast(`Добавлено задач: ${added.length}`, () => {
+      update(added.reduce((list, task) => removeTask(list, task.id), tasks));
+    });
+    return added.length;
+  },
+});
 
 const openDatePicker = createDatePicker($('.picker'));
 document.addEventListener('click', ({ target }) => {

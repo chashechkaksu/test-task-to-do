@@ -115,6 +115,15 @@
     <label class="colors__label">Оттенок
       <input class="colors__hue" type="range" min="0" max="359" value="0">
     </label>
+    <div class="colors__section--theme">
+      <h2 class="colors__heading">Задачи в файле</h2>
+      <div class="colors__row">
+        <button class="colors__button colors__export" type="button">Сохранить в файл</button>
+        <button class="colors__button colors__import" type="button">Загрузить из файла</button>
+        <input class="colors__file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="colors__message" aria-live="polite"></p>
+    </div>
     <div class="colors__row">
       <button class="colors__button colors__reset" type="button"></button>
       <button class="colors__button colors__close" type="button">Закрыть</button>

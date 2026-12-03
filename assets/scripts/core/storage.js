@@ -8,8 +8,8 @@ import { PRIORITIES, createTask, normalizeTitle } from './tasks.js';
 export const KEY = 'todo.tasks';
 export const BACKUP_KEY = 'todo.tasks.backup';
 
-// Превращает запись из хранилища в правильную задачу или возвращает null
-function restore(item) {
+// Превращает запись из хранилища или файла в правильную задачу или возвращает null
+export function restore(item) {
   if (typeof item?.id !== 'string' || typeof item.title !== 'string') return null;
   const title = normalizeTitle(item.title);
   if (!title) return null;

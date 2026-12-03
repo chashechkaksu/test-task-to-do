@@ -20,6 +20,15 @@
     display: none;
   }
 
+  &__message:not(:empty) {
+    margin-top: 0.5rem;
+  }
+
+  // ряд с «Закрыть» отделён от кнопок файла
+  &__section--theme + &__row {
+    margin-top: 1rem;
+  }
+
   &__heading {
     margin: 0.5rem 0;
     font-weight: 400;
