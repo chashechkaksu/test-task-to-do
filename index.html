@@ -47,7 +47,10 @@
           <option value="low">Не горит</option>
         </select>
         <label class="add__due">Срок
-          <input class="add__date" type="date" name="due" min="2000-01-01" max="2099-12-31" aria-label="Срок новой задачи">
+          <span class="date">
+            <input class="date__input add__date" type="date" name="due" min="2000-01-01" max="2099-12-31" aria-label="Срок новой задачи">
+            <button class="date__button" type="button" aria-label="Открыть календарь" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></button>
+          </span>
         </label>
         <button class="add__submit" type="submit">Добавить</button>
       </form>
@@ -89,10 +92,32 @@
     </div>
   </div>
 
+  <div class="picker" popover role="dialog" aria-label="Выбор даты">
+    <div class="picker__head">
+      <button class="picker__button" type="button" data-shift="-1" aria-label="Предыдущий месяц">‹</button>
+      <p class="picker__title" aria-live="polite"></p>
+      <button class="picker__button" type="button" data-shift="1" aria-label="Следующий месяц">›</button>
+    </div>
+    <div class="picker__week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+    <div class="picker__days"></div>
+    <div class="picker__foot">
+      <button class="picker__button picker__clear" type="button">Очистить</button>
+      <button class="picker__button picker__today" type="button">Сегодня</button>
+    </div>
+  </div>
+
   <div class="toast" hidden>
     <p class="toast__text" aria-live="polite"></p>
     <button class="toast__undo" type="button">Отменить</button>
   </div>
+
+  <template id="step-template">
+    <li class="steps__item">
+      <label class="steps__tick"><input class="steps__check" type="checkbox"></label>
+      <span class="steps__title" dir="auto"></span>
+      <button class="steps__remove" type="button">×</button>
+    </li>
+  </template>
 
   <template id="task-template">
     <li class="task">
@@ -102,6 +127,17 @@
         <span class="task__title" dir="auto"></span>
       </div>
       <p class="task__due" hidden></p>
+      <details class="steps" hidden>
+        <summary class="steps__summary">
+          <span class="steps__count"></span>
+          <progress class="steps__bar" aria-hidden="true"></progress>
+        </summary>
+        <ul class="steps__list"></ul>
+        <form class="steps__form">
+          <input class="steps__input" name="step" dir="auto" maxlength="200" autocomplete="off" placeholder="Новый шаг">
+          <button class="steps__add" type="submit" aria-label="Сохранить шаг">+</button>
+        </form>
+      </details>
       <details class="task__menu">
         <summary class="task__more">⋯</summary>
         <div class="task__actions">
@@ -111,7 +147,11 @@
             <option value="medium">Средне</option>
             <option value="low">Не горит</option>
           </select>
-          <input class="task__date" type="date" min="2000-01-01" max="2099-12-31">
+          <span class="date">
+            <input class="date__input task__date" type="date" min="2000-01-01" max="2099-12-31">
+            <button class="date__button" type="button" aria-label="Открыть календарь" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></button>
+          </span>
+          <button class="task__button task__addstep" type="button">Добавить шаг</button>
           <button class="task__button task__edit" type="button">Изменить</button>
           <button class="task__button task__delete" type="button">Удалить</button>
         </div>

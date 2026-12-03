@@ -117,20 +117,7 @@ $tapes: (
   }
 
   &__check {
-    display: grid;
-    flex: none;
-    place-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 2px solid;
-    border-radius: 7px;
-    appearance: none;
-    cursor: pointer;
-
-    &:checked::after {
-      content: '✓';
-      font: 800 1rem / 1 system-ui;
-    }
+    @include checkbox(1.5rem);
   }
 
   &__title {
@@ -178,16 +165,6 @@ $tapes: (
     color: #9d1c35;
   }
 
-  &__date {
-    @include control;
-
-    flex: 1 1 100%;
-    min-width: 0;
-    padding-inline: 0.4rem;
-    background: #fff9;
-    color: var(--note-ink);
-  }
-
   &__menu {
     margin-top: auto;
   }
@@ -222,14 +199,23 @@ $tapes: (
     font-size: 0.875rem;
   }
 
-  &__priority {
+  // поля меню: на светлой бумаге всегда тёмный текст
+  &__priority,
+  &__actions .date__input {
     @include control;
 
-    flex: 1 1 100%;
-    padding-inline: 0.4rem;
+    padding-inline: 0.5rem;
     background: #fff9;
     color: var(--note-ink);
     font: inherit;
+  }
+
+  &__priority {
+    flex: 1 1 100%;
+  }
+
+  &__actions .date {
+    flex: 1 1 100%;
   }
 
   &__button {

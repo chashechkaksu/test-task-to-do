@@ -4,10 +4,11 @@
 import { hueColor } from '../core/colors.js';
 import { formatDue, isOverdue, toDateString } from '../core/dates.js';
 import { PRIORITIES } from '../core/tasks.js';
+import { fillSteps } from './steps.js';
 
 const ENTER_MS = 300;
 
-export function createList(listElement, template) {
+export function createList(listElement, template, stepTemplate) {
   const cards = new Map(); // id задачи -> <li>
   let known = null; // id, которые уже показывали: повторно они не «влетают»
 
@@ -34,6 +35,8 @@ export function createList(listElement, template) {
     card.querySelector('.task__edit').setAttribute('aria-label', `Изменить задачу «${task.title}»`);
     card.querySelector('.task__delete').setAttribute('aria-label', `Удалить задачу «${task.title}»`);
     card.classList.toggle('task--done', task.done);
+    card.querySelector('.task__addstep').setAttribute('aria-label', `Добавить шаг к задаче «${task.title}»`);
+    fillSteps(card, task, stepTemplate);
 
     const today = toDateString(new Date());
     const overdue = isOverdue(task, today);

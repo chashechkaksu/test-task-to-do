@@ -1,6 +1,7 @@
 // Сохранение списка. Хранилище передаётся параметром (в браузере это localStorage).
 import { toHue } from './colors.js';
 import { isDate } from './dates.js';
+import { restoreSubtasks } from './subtasks.js';
 import { PRIORITIES, createTask, normalizeTitle } from './tasks.js';
 
 export const KEY = 'todo.tasks';
@@ -16,7 +17,7 @@ function restore(item) {
   if (!PRIORITIES.includes(task.priority)) task.priority = 'none';
   task.color = toHue(task.color);
   if (!isDate(task.due)) task.due = null;
-  if (!Array.isArray(task.subtasks)) task.subtasks = [];
+  task.subtasks = restoreSubtasks(task.subtasks);
   return task;
 }
 

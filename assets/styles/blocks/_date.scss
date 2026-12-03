@@ -1,0 +1,56 @@
+// поле даты с кнопкой своего календаря
+.date {
+  position: relative;
+  display: flex;
+  min-width: 0;
+
+  &__input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  &__button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-content: center;
+    width: 2.75rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+
+    svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+  }
+
+  .task & {
+    color: var(--note-ink);
+  }
+
+  // мышь: свой календарь вместо системного значка
+  @media (pointer: fine) {
+    // место под кнопку (селектор усилен, чтобы перебить отступы поля)
+    &__input.date__input {
+      padding-right: 2.75rem;
+    }
+
+    &__input::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+  }
+
+  // палец: системный выбор даты на телефоне удобнее
+  @media (pointer: coarse) {
+    &__button {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,50 @@
+// Стилизуемый <select>: список остаётся настоящим, с клавиатурой и озвучкой.
+// Где браузер этого не умеет, показывается обычный системный список.
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+
+    &::picker-icon {
+      font-size: 0.7em;
+      transition: rotate 0.15s var(--ease-out);
+    }
+
+    &:open::picker-icon {
+      rotate: 180deg;
+    }
+  }
+
+  ::picker(select) {
+    margin-block: 4px;
+    padding: 0.35rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 12px 40px #0005;
+  }
+
+  option {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    outline-offset: -3px;
+
+    &:hover,
+    &:focus-visible {
+      background: color-mix(in srgb, var(--accent) 15%, transparent);
+    }
+
+    &:checked {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+}

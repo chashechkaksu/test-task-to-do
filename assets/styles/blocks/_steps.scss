@@ -1,0 +1,129 @@
+@use '../abstracts/mixins' as *;
+
+// шаги внутри карточки
+.steps {
+  font-size: 1rem;
+
+  // сворачиваемая панель
+  &[open] {
+    padding: 0 0.4rem 0.4rem;
+    border-radius: 8px;
+    background: #fff6;
+  }
+
+  &__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // стрелка: вправо — свёрнуто, вниз — раскрыто
+    &::before {
+      content: '';
+      width: 0.45rem;
+      height: 0.45rem;
+      border: solid currentColor;
+      border-width: 2px 2px 0 0;
+      rotate: 45deg;
+      transition: rotate 0.15s var(--ease-out);
+    }
+  }
+
+  &[open] &__summary::before {
+    rotate: 135deg;
+  }
+
+  // полоска прогресса в виде клетчатого скотча
+  &__bar {
+    flex: 1;
+    min-width: 0;
+    height: 0.8rem;
+    overflow: hidden;
+    border: 2px solid var(--note-ink);
+    border-radius: 1rem;
+    background: #fff;
+    appearance: none;
+
+    &::-webkit-progress-bar {
+      background: #fff;
+    }
+
+    &::-webkit-progress-value {
+      background: repeating-linear-gradient(45deg, #7fb98a 0 5px, #9bcea4 5px 10px);
+      transition: width 0.3s var(--ease-out);
+    }
+
+    &::-moz-progress-bar {
+      background: repeating-linear-gradient(45deg, #7fb98a 0 5px, #9bcea4 5px 10px);
+    }
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    &--done .steps__title {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+  }
+
+  &__tick,
+  &__remove {
+    display: grid;
+    flex: none;
+    place-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+  }
+
+  &__check {
+    @include checkbox(1.2rem);
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__remove {
+    border: 0;
+    background: transparent;
+    font-size: 1.25rem;
+  }
+
+  &__form {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  &__input,
+  &__add {
+    @include control;
+
+    background: #fff9;
+    color: var(--note-ink);
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+
+  &__add {
+    flex: none;
+    width: 2.75rem;
+    padding: 0;
+  }
+}

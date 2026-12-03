@@ -13,6 +13,24 @@ $breakpoint-mobile: 48rem;
   border-radius: 6px;
 }
 
+// квадратик с галочкой для задач и шагов
+@mixin checkbox($size) {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: $size;
+  height: $size;
+  border: 2px solid;
+  border-radius: 28%;
+  appearance: none;
+  cursor: pointer;
+
+  &:checked::after {
+    content: '✓';
+    font: 800 calc(#{$size} * 0.68) / 1 system-ui;
+  }
+}
+
 @mixin sheet-shadow {
   box-shadow: 2px 10px 16px #0003;
 }

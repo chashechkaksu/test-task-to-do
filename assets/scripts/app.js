@@ -4,8 +4,10 @@ import { toDateString } from './core/dates.js';
 import { plantStage } from './core/progress.js';
 import { sampleTasks } from './core/samples.js';
 import { KEY, isFirstVisit, loadTasks, saveTasks } from './core/storage.js';
+import { addSubtask, removeSubtask, toggleSubtask } from './core/subtasks.js';
 import { addTask, filterTasks, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority, toggleTask } from './core/tasks.js';
 import { createColors } from './ui/colors.js';
+import { createDatePicker } from './ui/datepicker.js';
 import { editTitle } from './ui/editor.js';
 import { createList } from './ui/list.js';
 import { dropPetals, renderPlant } from './ui/plant.js';
@@ -36,7 +38,7 @@ const form = $('.add');
 const input = form.elements.title;
 const list = $('.board__list');
 const search = $('.search');
-const renderList = createList(list, $('#task-template'));
+const renderList = createList(list, $('#task-template'), $('#step-template'));
 const showToast = createToast($('.toast'));
 
 const firstVisit = isFirstVisit(storage);
@@ -91,7 +93,38 @@ const colors = createColors({
 });
 $('.side__colors').addEventListener('click', () => colors.open());
 
+const openDatePicker = createDatePicker($('.picker'));
+document.addEventListener('click', ({ target }) => {
+  const button = target.closest('.date__button');
+  if (button) openDatePicker(button.parentElement.querySelector('input'), button);
+});
+
 const idOf = (element) => element.closest('.task').dataset.id;
+const stepOf = (element) => element.closest('.steps__item').dataset.step;
+
+function openSteps(card) {
+  card.querySelector('.task__menu').open = false;
+  const block = card.querySelector('.steps');
+  block.hidden = false;
+  block.open = true;
+  block.querySelector('.steps__input').focus();
+}
+
+function deleteStep(button) {
+  const row = button.closest('.steps__item');
+  const block = button.closest('.steps');
+  const neighbour = row.nextElementSibling ?? row.previousElementSibling;
+  update(removeSubtask(tasks, idOf(button), stepOf(button)));
+  (neighbour?.querySelector('.steps__remove') ?? block.querySelector('.steps__input')).focus();
+}
+
+list.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const field = event.target.elements.step;
+  const next = addSubtask(tasks, idOf(field), field.value);
+  if (next !== tasks) field.value = '';
+  update(next);
+});
 
 function startEditing(card) {
   card.querySelector('.task__menu').open = false;
@@ -121,6 +154,7 @@ list.addEventListener('change', ({ target }) => {
   if (target.matches('.task__check')) {
     keepFocus(target.closest('.task'), () => update(toggleTask(tasks, idOf(target))));
   }
+  if (target.matches('.steps__check')) update(toggleSubtask(tasks, idOf(target), stepOf(target)));
   if (target.matches('.task__priority')) update(setPriority(tasks, idOf(target), target.value));
   if (target.matches('.task__date')) update(setDue(tasks, idOf(target), target.value));
 });
@@ -128,6 +162,8 @@ list.addEventListener('change', ({ target }) => {
 list.addEventListener('click', ({ target }) => {
   const card = target.closest('.task');
   if (target.matches('.task__edit')) startEditing(card);
+  if (target.matches('.task__addstep')) openSteps(card);
+  if (target.matches('.steps__remove')) deleteStep(target);
   if (target.matches('.task__color')) colors.open(card.dataset.id);
   if (target.matches('.task__delete')) {
     const removed = tasks.find((task) => task.id === card.dataset.id);
@@ -139,6 +175,8 @@ list.addEventListener('click', ({ target }) => {
 list.addEventListener('keydown', ({ key, target }) => {
   const menu = target.closest('.task__menu');
   if (key !== 'Escape' || !menu?.open) return;
+  // Esc сначала закрывает открытый список выбора, а не всё меню
+  if (CSS.supports('selector(:open)') && target.closest('select:open')) return;
   menu.open = false;
   menu.querySelector('.task__more').focus();
 });
@@ -146,7 +184,8 @@ list.addEventListener('keydown', ({ key, target }) => {
 // открытое меню закрывается кликом мимо него
 document.addEventListener('click', ({ target }) => {
   document.querySelectorAll('.task__menu[open]').forEach((menu) => {
-    if (!menu.contains(target)) menu.open = false;
+    // календарь лежит вне карточки, но относится к её меню
+    if (!menu.contains(target) && !target.closest('.picker')) menu.open = false;
   });
 });
 
