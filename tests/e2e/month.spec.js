@@ -2,7 +2,11 @@ import { expect, test } from '@playwright/test';
 
 const errors = [];
 
+const HOLIDAYS = 'https://date.nager.at/**';
+const holiday = { date: '2026-12-31', name: "New Year's Day", holidayTypes: ['Public'] };
+
 test.beforeEach(async ({ page }) => {
+  await page.route(HOLIDAYS, (route) => route.fulfill({ json: route.request().url().endsWith('2026') ? [holiday] : [] }));
   errors.length = 0;
   page.on('pageerror', (error) => errors.push(error.message));
   await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
@@ -88,4 +92,28 @@ test('кнопка «Сегодня» видна, только когда выб
   await back.click();
   await expect(back).toBeHidden();
   await expect(day(page, '3 декабря')).toBeFocused();
+});
+
+test('праздники отмечены в календаре и названы у выбранного дня', async ({ page }) => {
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  const cell = day(page, '31 декабря');
+  await expect(cell).toHaveAttribute('aria-label', '31 декабря 2026, праздник: Новый год');
+  await expect(cell.locator('.month__holiday')).toHaveText('Новый год');
+  await cell.click();
+  await expect(page.locator('.month__selected')).toHaveText('Задачи на 31 декабря 2026 · Новый год');
+});
+
+test('без сети: сообщение, повтор и работающий список', async ({ page }) => {
+  await page.unroute(HOLIDAYS);
+  await page.route(HOLIDAYS, (route) => route.abort());
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  await expect(page.getByText('Не удалось загрузить праздники')).toBeVisible();
+  await add(page, 'Всё равно работает');
+  await expect(page.locator('.task__title')).toHaveText(['Всё равно работает']);
+
+  await page.unroute(HOLIDAYS);
+  await page.route(HOLIDAYS, (route) => route.fulfill({ json: [holiday] }));
+  await page.getByRole('button', { name: 'Повторить' }).click();
+  await expect(page.getByText('Не удалось загрузить праздники')).toBeHidden();
+  await expect(day(page, '31 декабря')).toHaveClass(/month__day--holiday/);
 });

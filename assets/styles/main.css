@@ -48,6 +48,7 @@
   --stem: #5f9c72;
   --leaf: #7fb98a;
   --core: #ffd36b;
+  --holiday: #b3213d;
   --font-main: 'Pangolin', cursive;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -107,6 +108,7 @@
   --none: #e8e4da;
   --petal: #f3a6c0;
   --pot: #8d6bb0;
+  --holiday: #ff9aa8;
 }
 
 *,
@@ -1010,6 +1012,34 @@ button:active {
 .month__day[aria-pressed=true] {
   border: 2px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.month__day--holiday .month__number {
+  color: var(--holiday);
+}
+.month__day--holiday.month__day--today .month__number {
+  color: var(--on-accent);
+}
+.month__holiday {
+  overflow: hidden;
+  color: var(--holiday);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.month__holiday:empty {
+  display: none;
+}
+@media (max-width: 48rem) {
+  .month__holiday {
+    display: none;
+  }
+}
+.month__status {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+}
+.month__status:empty {
+  margin: 0;
 }
 .month__number {
   align-self: flex-start;

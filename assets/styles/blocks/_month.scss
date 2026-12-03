@@ -99,6 +99,40 @@
     }
   }
 
+  // праздник: красное число и подпись
+  &__day--holiday &__number {
+    color: var(--holiday);
+  }
+
+  &__day--holiday#{&}__day--today &__number {
+    color: var(--on-accent);
+  }
+
+  &__holiday {
+    overflow: hidden;
+    color: var(--holiday);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &:empty {
+      display: none;
+    }
+
+    @include mobile {
+      display: none;
+    }
+  }
+
+  &__status {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+
+    &:empty {
+      margin: 0;
+    }
+  }
+
   &__number {
     align-self: flex-start;
     min-width: 1.5rem;

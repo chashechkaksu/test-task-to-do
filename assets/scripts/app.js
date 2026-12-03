@@ -2,6 +2,7 @@
 import { fullDate } from './core/calendar.js';
 import { SETTINGS_KEY } from './core/colors.js';
 import { toDateString } from './core/dates.js';
+import { createHolidays } from './core/holidays.js';
 import { plantStage } from './core/progress.js';
 import { sampleTasks } from './core/samples.js';
 import { KEY, isFirstVisit, loadTasks, saveTasks } from './core/storage.js';
@@ -51,7 +52,12 @@ let filter = 'all';
 let view = 'board';
 let day = toDateString(new Date()); // выбранный день календаря
 
-const renderMonth = createMonth($('.month'), selectDay);
+const holidays = createHolidays();
+const renderMonth = createMonth($('.month'), {
+  onSelect: selectDay,
+  holidays,
+  onHolidays: () => render(),
+});
 
 // в календаре под сеткой лежат задачи выбранного дня
 const visibleTasks = (all = tasks) => {
@@ -87,7 +93,8 @@ function render() {
   $('.filters').hidden = calendar;
   if (calendar) {
     renderMonth(searchTasks(tasks, search.value), day);
-    $('.month__selected').textContent = `Задачи на ${fullDate(day)}`;
+    const holiday = holidays.name(day);
+    $('.month__selected').textContent = `Задачи на ${fullDate(day)}${holiday ? ` · ${holiday}` : ''}`;
   }
   document.querySelectorAll('[data-view]').forEach((button) => {
     button.setAttribute('aria-pressed', button.dataset.view === view);
