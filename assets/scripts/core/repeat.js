@@ -41,12 +41,13 @@ export function completeTask(tasks, id, { today = toDateString(new Date()), newI
 
   const base = task.due ?? today;
   const repeatDay = task.repeatDay ?? Number(base.slice(8));
+  const due = nextDue(base, task.repeat, today, repeatDay);
   return [...next, {
     ...task,
     id: newId(),
     done: false,
-    start: today,
-    due: nextDue(base, task.repeat, today, repeatDay),
+    start: due, // в календаре копия стоит в свой день, а не тянется весь период
+    due,
     repeatDay,
     createdAt: Date.now(),
     order: Math.max(...tasks.map((item) => item.order)) + 1,

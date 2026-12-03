@@ -1,5 +1,5 @@
 // Растение в боковой панели и лепестки, когда всё сделано
-import { plantStage } from '../core/progress.js';
+import { countedTasks, plantStage } from '../core/progress.js';
 
 const PETALS = 40;
 
@@ -10,9 +10,11 @@ export function renderPlant(root, tasks) {
     part.classList.toggle('plant__grow--on', stage >= Number(part.dataset.at));
   });
 
-  const done = tasks.filter((task) => task.done).length;
-  let text = `Сделано ${done} из ${tasks.length}`;
+  const counted = countedTasks(tasks);
+  const done = counted.filter((task) => task.done).length;
+  let text = `Сделано ${done} из ${counted.length}`;
   if (!tasks.length) text = 'Посадите первую задачу';
+  else if (!counted.length) text = 'Пока всё впереди';
   else if (stage === 4) text = 'Расцвело! Всё сделано';
   root.querySelector('.side__score').textContent = text;
 }

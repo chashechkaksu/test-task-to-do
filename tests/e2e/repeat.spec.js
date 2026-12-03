@@ -34,3 +34,9 @@ test('повтор сохраняется и выключается', async ({ p
   await page.getByLabel('Повтор задачи «Полить»').selectOption('');
   await expect(page.locator('.task__repeat')).toBeHidden();
 });
+
+test('следующий повтор не мешает цветку расцвести', async ({ page }) => {
+  await page.locator('.task__check').check();
+  await expect(page.locator('.task')).toHaveCount(2);
+  await expect(page.getByRole('status')).toHaveText('Расцвело! Всё сделано');
+});

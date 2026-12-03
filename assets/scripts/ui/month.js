@@ -1,9 +1,7 @@
-// Большой календарь: задачи по срокам. Выбранный день задаёт и показанный месяц.
-import { addMonths, dateByKey, fullDate, monthGrid, monthTitle, tasksByDate } from '../core/calendar.js';
+// Большой календарь: задачи тянутся от начала до срока. Выбранный день задаёт и показанный месяц.
+import { addMonths, dateByKey, fullDate, monthGrid, monthTitle, calendarLanes } from '../core/calendar.js';
 import { hueColor } from '../core/colors.js';
 import { isDate, isOverdue, toDateString } from '../core/dates.js';
-
-const VISIBLE = 2; // сколько названий помещается в клетке
 
 export function createMonth(section, { onSelect, holidays, onHolidays }) {
   const title = section.querySelector('.month__title');
@@ -46,13 +44,21 @@ export function createMonth(section, { onSelect, holidays, onHolidays }) {
     focusSelected();
   });
 
-  function chip(task, today) {
+  // кусочек полоски; null — пустая строка, чтобы полоски ниже не «подпрыгивали»
+  function chip(piece, today) {
     const item = document.createElement('span');
+    if (!piece) {
+      item.className = 'month__gap';
+      return item;
+    }
+    const { task, starts, ends, label } = piece;
     item.className = 'month__task';
+    item.classList.toggle('month__task--from-before', !starts);
+    item.classList.toggle('month__task--goes-on', !ends);
     item.classList.toggle('month__task--done', task.done);
     item.classList.toggle('month__task--overdue', isOverdue(task, today));
     item.style.setProperty('--chip', task.color === null ? `var(--${task.priority})` : hueColor(task.color));
-    item.textContent = task.title;
+    item.textContent = label ? task.title : '';
     return item;
   }
 
@@ -72,15 +78,15 @@ export function createMonth(section, { onSelect, holidays, onHolidays }) {
   return function render(tasks, date) {
     selected = date;
     const today = toDateString(new Date());
-    const byDate = tasksByDate(tasks);
     title.textContent = monthTitle(selected);
     section.querySelector('.month__today').hidden = selected === today;
 
     const days = monthGrid(selected);
     loadHolidays(days);
+    const lanes = calendarLanes(tasks, days);
     days.forEach((value, index) => {
       const cell = cells[index];
-      const list = byDate.get(value) ?? [];
+      const list = lanes[index].filter(Boolean);
       cell.dataset.date = value;
       cell.disabled = !isDate(value);
       cell.tabIndex = value === selected ? 0 : -1;
@@ -98,16 +104,13 @@ export function createMonth(section, { onSelect, holidays, onHolidays }) {
       const number = document.createElement('span');
       number.className = 'month__number';
       number.textContent = Number(value.slice(8));
-      const more = document.createElement('span');
-      more.className = 'month__more';
-      more.textContent = list.length > VISIBLE ? `ещё ${list.length - VISIBLE}` : '';
       const count = document.createElement('span');
       count.className = 'month__count';
       count.textContent = list.length || '';
       const holiday = document.createElement('span');
       holiday.className = 'month__holiday';
       holiday.textContent = holidayName ?? '';
-      cell.replaceChildren(number, holiday, ...list.slice(0, VISIBLE).map((task) => chip(task, today)), more, count);
+      cell.replaceChildren(number, holiday, ...lanes[index].map((piece) => chip(piece, today)), count);
     });
   };
 }

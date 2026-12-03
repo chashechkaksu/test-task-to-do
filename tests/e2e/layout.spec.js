@@ -35,3 +35,15 @@ test('переключатель вида под растением, палит�
   expect(colors.y - side.y).toBeLessThan(24);
   expect(side.x + side.width - colors.x - colors.width).toBeLessThan(24);
 });
+
+test('открытое меню лежит поверх и не растягивает карточку', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('.task').first();
+  const height = () => card.evaluate((el) => el.offsetHeight);
+  const before = await height();
+  await card.locator('.task__more').click();
+  await expect(card.locator('.task__delete')).toBeVisible();
+  expect(await height()).toBe(before);
+  await card.locator('.task__delete').click(); // кнопку не перекрывают соседи
+  await expect(page.locator('.task')).toHaveCount(3);
+});

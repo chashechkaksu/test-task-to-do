@@ -37,7 +37,6 @@
       <div class="views" role="group" aria-label="Вид">
         <button class="views__button" type="button" data-view="board" aria-pressed="true">Задачи</button>
         <button class="views__button" type="button" data-view="month" aria-pressed="false">Календарь</button>
-        <button class="views__button" type="button" data-view="gantt" aria-pressed="false">Гант</button>
       </div>
     </aside>
 
@@ -100,20 +99,6 @@
         <h3 class="month__selected"></h3>
       </section>
       <p class="board__empty" hidden></p>
-      <section class="gantt" aria-label="Диаграмма Ганта" hidden>
-        <div class="gantt__head">
-          <button class="gantt__button" type="button" data-shift="-7" aria-label="Предыдущая неделя">‹</button>
-          <h2 class="gantt__title" aria-live="polite"></h2>
-          <button class="gantt__button" type="button" data-shift="7" aria-label="Следующая неделя">›</button>
-          <button class="gantt__button gantt__today-button" type="button">Переключиться на сегодня</button>
-        </div>
-        <div class="gantt__scroll">
-          <div class="gantt__chart">
-            <div class="gantt__header" aria-hidden="true"><span></span><span class="gantt__days"></span></div>
-            <ul class="gantt__rows"></ul>
-          </div>
-        </div>
-      </section>
       <p class="board__announce" aria-live="polite"></p>
       <ul class="board__list"></ul>
     </section>

@@ -655,7 +655,11 @@ button:active {
   color: #9d1c35;
 }
 .task__menu {
+  position: relative;
   margin-top: auto;
+}
+.task:has(.task__menu[open]) {
+  z-index: 4;
 }
 .task__more {
   display: grid;
@@ -676,6 +680,15 @@ button:active {
   background: rgba(0, 0, 0, 0.0509803922);
 }
 .task__actions {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0.35rem;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3333333333);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -716,7 +729,8 @@ button:active {
   padding: 0.5rem 0.9rem;
   border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
   border-radius: 6px;
-  padding-inline: 0.4rem;
+  flex: 1 0 auto;
+  padding-inline: 0.15rem;
   border-color: transparent;
   background: transparent;
   text-decoration: underline;
@@ -1079,7 +1093,7 @@ button:active {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  min-height: 5.5rem;
+  min-height: 6.5rem;
   padding: 0.25rem;
   border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   border-radius: 8px;
@@ -1146,36 +1160,45 @@ button:active {
     align-self: center;
   }
 }
+.month__task, .month__gap {
+  flex: none;
+  height: 1.2rem;
+}
+@media (max-width: 48rem) {
+  .month__task, .month__gap {
+    display: none;
+  }
+}
 .month__task {
+  position: relative;
+  z-index: 1;
   overflow: hidden;
   padding: 0 0.3rem;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--chip);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1215686275);
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
   color: var(--note-ink);
   font-size: 0.8rem;
+  line-height: 1.2rem;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.month__task--from-before {
+  margin-left: calc(-0.25rem - 3px);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.month__task--goes-on {
+  margin-right: calc(-0.25rem - 3px);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .month__task--done {
   text-decoration: line-through;
   opacity: 0.6;
 }
 .month__task--overdue {
-  box-shadow: inset 0 0 0 2px #9d1c35;
-}
-@media (max-width: 48rem) {
-  .month__task {
-    display: none;
-  }
-}
-.month__more {
-  font-size: 0.75rem;
-}
-@media (max-width: 48rem) {
-  .month__more {
-    display: none;
-  }
+  box-shadow: inset 0 -3px 0 var(--holiday);
 }
 .month__count {
   display: none;
@@ -1199,107 +1222,6 @@ button:active {
   margin-top: 0.75rem;
   font-weight: 400;
   font-size: 1.2rem;
-}
-
-.gantt {
-  min-width: 0;
-  margin-bottom: 1.5rem;
-  padding: 0.75rem;
-  border-radius: 10px;
-  background: var(--paper);
-  box-shadow: 2px 10px 16px rgba(0, 0, 0, 0.2);
-}
-.gantt__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-  margin-bottom: 0.5rem;
-}
-.gantt__title {
-  font-weight: 400;
-  font-size: 1.2rem;
-  text-align: center;
-}
-.gantt__button {
-  min-height: 44px;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
-  border-radius: 6px;
-  min-width: 44px;
-  background: transparent;
-}
-.gantt__today-button {
-  margin-left: auto;
-}
-.gantt__scroll {
-  overflow-x: auto;
-}
-.gantt__chart {
-  min-width: 36rem;
-}
-.gantt__header, .gantt__row {
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
-}
-.gantt__days, .gantt__track {
-  display: grid;
-  grid-template-columns: repeat(14, minmax(0, 1fr));
-}
-.gantt__day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border-radius: 6px;
-  font-size: 0.9rem;
-}
-.gantt__day--weekend {
-  color: var(--holiday);
-}
-.gantt__day--today {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.gantt__weekday {
-  font-size: 0.75rem;
-  opacity: 0.75;
-}
-.gantt__row {
-  align-items: center;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
-  list-style: none;
-}
-.gantt__name {
-  min-height: 2.75rem;
-  overflow: hidden;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.gantt__bar {
-  height: 1.2rem;
-  margin-inline: 2px;
-  border-radius: 1rem;
-  background: var(--chip);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2666666667);
-}
-.gantt__bar--done {
-  opacity: 0.45;
-}
-.gantt__bar--overdue {
-  box-shadow: inset 0 0 0 2px #9d1c35;
-}
-.gantt__bar--cut-start {
-  margin-left: 0;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-.gantt__bar--cut-end {
-  margin-right: 0;
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
 }
 
 .commands {

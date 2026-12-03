@@ -34,9 +34,12 @@ test('календарь показывает задачи по срокам, а
   await page.getByRole('button', { name: 'Календарь', exact: true }).click();
   await expect(page.locator('.month__title')).toHaveText('Декабрь 2026');
   await expect(page.locator('.filters')).toBeHidden();
-  await expect(page.getByText('На этот день задач нет')).toBeVisible();
+  // задача тянется с сегодняшнего дня до срока
+  await expect(page.locator('.task__title')).toHaveText(['<i>Врач</i>']);
+  await expect(day(page, '10 декабря').locator('.month__task')).toHaveCount(1);
+  await expect(day(page, '16 декабря').locator('.month__task')).toHaveCount(0);
   await expect(day(page, '15 декабря')).toHaveAttribute('aria-label', '15 декабря 2026, задач: 1');
-  await expect(day(page, '15 декабря').locator('.month__task')).toHaveText('<i>Врач</i>');
+  await expect(day(page, '3 декабря').locator('.month__task')).toHaveText('<i>Врач</i>');
 
   await day(page, '15 декабря').click();
   await expect(page.locator('.task__title')).toHaveText(['<i>Врач</i>']);
@@ -116,4 +119,26 @@ test('без сети: сообщение, повтор и работающий 
   await page.getByRole('button', { name: 'Повторить' }).click();
   await expect(page.getByText('Не удалось загрузить праздники')).toBeHidden();
   await expect(day(page, '31 декабря')).toHaveClass(/month__day--holiday/);
+});
+
+test('начало задачи меняется в карточке, полоска укорачивается', async ({ page }) => {
+  await page.getByLabel('Срок новой задачи').fill('2026-12-10');
+  await add(page, 'Отчёт');
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  await expect(month(page).locator('.month__task')).toHaveCount(8);
+  await page.getByLabel('Действия с задачей «Отчёт»').click();
+  await page.getByLabel('Начало задачи «Отчёт»').fill('2026-12-09');
+  await day(page, '9 декабря').click();
+  await expect(month(page).locator('.month__task')).toHaveCount(2);
+  await expect(page.locator('.task__title')).toHaveText(['Отчёт']);
+});
+
+test('все задачи дня видны в клетке, ничего не прячется', async ({ page }) => {
+  for (const title of ['Раз', 'Два', 'Три', 'Четыре', 'Пять']) {
+    await page.getByLabel('Срок новой задачи').fill('2026-12-03');
+    await add(page, title);
+  }
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  await expect(day(page, '3 декабря').locator('.month__task')).toHaveText(['Раз', 'Два', 'Три', 'Четыре', 'Пять']);
+  await expect(day(page, '3 декабря').locator('.month__task').last()).toBeInViewport();
 });

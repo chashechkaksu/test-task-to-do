@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { plantStage } from '../../assets/scripts/core/progress.js';
+import { countedTasks, plantStage } from '../../assets/scripts/core/progress.js';
 
 const list = (done, total) => Array.from({ length: total }, (_, i) => ({ done: i < done }));
 
@@ -16,5 +16,21 @@ describe('plantStage', () => {
     [1, 100, 1],
   ])('сделано %i из %i даёт этап %i', (done, total, stage) => {
     expect(plantStage(list(done, total))).toBe(stage);
+  });
+});
+
+describe('повторы и цветок', () => {
+  const today = '2026-12-03';
+  const done = { done: true, repeat: null, due: today };
+  const next = (due) => ({ done: false, repeat: 'day', due });
+
+  it('будущий повтор не мешает расцвести', () => {
+    expect(plantStage([done, next('2026-12-04')], today)).toBe(4);
+    expect(countedTasks([done, next('2026-12-04')], today)).toEqual([done]);
+  });
+
+  it('повтор на сегодня и просроченный считаются', () => {
+    expect(plantStage([done, next(today)], today)).toBe(2);
+    expect(plantStage([done, next('2026-12-01')], today)).toBe(2);
   });
 });

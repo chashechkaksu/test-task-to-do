@@ -1,6 +1,6 @@
 // Горячие клавиши и поиск действий. По event.code, чтобы работала любая раскладка.
 
-const SINGLE = { KeyN: 'new', Slash: 'search', Digit1: 'board', Digit2: 'month', Digit3: 'gantt' };
+const SINGLE = { KeyN: 'new', Slash: 'search', Digit1: 'board', Digit2: 'month' };
 
 // typing: фокус в поле ввода, там одиночные клавиши — это текст
 export function hotkeyFor(event, typing = false) {
