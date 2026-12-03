@@ -2,6 +2,8 @@
 
 [![Тесты](https://github.com/chashechkaksu/test-task-to-do/actions/workflows/tests.yml/badge.svg)](https://github.com/chashechkaksu/test-task-to-do/actions/workflows/tests.yml)
 
+**Сайт: https://test-task-to-do-kappa.vercel.app/**
+
 To-do list без сервера и регистрации: задачи живут на стикерах, а растение в боковой панели растёт по мере их выполнения и расцветает, когда всё сделано. Данные хранятся в браузере.
 
 ## Что посмотреть за 2 минуты
