@@ -1,0 +1,101 @@
+@use '../abstracts/mixins' as *;
+
+.colors {
+  width: min(22rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 1.5rem);
+  margin: auto;
+  padding: 1.25rem;
+  overflow: auto;
+  border: 0;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 60px #0006;
+
+  &::backdrop {
+    background: #0003;
+  }
+
+  &[data-mode='card'] &__section--theme {
+    display: none;
+  }
+
+  &__heading {
+    margin: 0.5rem 0;
+    font-weight: 400;
+    font-size: 1.3rem;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  &__button {
+    @include control;
+
+    background: var(--paper);
+
+    &[aria-pressed='true'] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    @each $name in high, medium, low, none {
+      &[data-target='#{$name}']::before {
+        content: '';
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        margin-right: 0.35rem;
+        border: 1px solid #0004;
+        border-radius: 50%;
+        background: var(--#{$name});
+        vertical-align: -2px;
+      }
+    }
+  }
+
+  &__wheel {
+    position: relative;
+    width: 11rem;
+    aspect-ratio: 1;
+    margin: 1rem auto;
+    border-radius: 50%;
+    background: conic-gradient(
+      oklch(85% 0.11 0),
+      oklch(85% 0.11 45),
+      oklch(85% 0.11 90),
+      oklch(85% 0.11 135),
+      oklch(85% 0.11 180),
+      oklch(85% 0.11 225),
+      oklch(85% 0.11 270),
+      oklch(85% 0.11 315),
+      oklch(85% 0.11 360)
+    );
+    cursor: crosshair;
+    touch-action: none;
+
+    // в середине виден выбранный цвет
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 32%;
+      border: 3px solid var(--paper);
+      border-radius: 50%;
+      background: var(--picked, var(--paper));
+    }
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  &__hue {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+}

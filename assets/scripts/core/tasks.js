@@ -1,3 +1,5 @@
+import { toHue } from './colors.js';
+
 // Чистые функции для работы со списком задач: без DOM и без хранилища.
 // Каждая возвращает новый массив и не меняет переданный.
 
@@ -63,4 +65,12 @@ export function filterTasks(tasks, filter) {
 export function restoreTask(tasks, removed) {
   if (tasks.some((task) => task.id === removed.id)) return tasks;
   return [...tasks, removed].sort((a, b) => a.order - b.order);
+}
+
+// hue: оттенок 0–359 или null («цвет по приоритету»)
+export function setColor(tasks, id, hue) {
+  const color = toHue(hue);
+  const task = tasks.find((item) => item.id === id);
+  if (!task || task.color === color) return tasks;
+  return tasks.map((item) => (item === task ? { ...item, color } : item));
 }

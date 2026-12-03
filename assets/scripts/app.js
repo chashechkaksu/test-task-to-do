@@ -1,7 +1,9 @@
 // Точка входа: связывает логику, хранилище и страницу
+import { SETTINGS_KEY } from './core/colors.js';
 import { plantStage } from './core/progress.js';
 import { KEY, loadTasks, saveTasks } from './core/storage.js';
-import { addTask, filterTasks, removeTask, renameTask, restoreTask, setPriority, toggleTask } from './core/tasks.js';
+import { addTask, filterTasks, removeTask, renameTask, restoreTask, setColor, setPriority, toggleTask } from './core/tasks.js';
+import { createColors } from './ui/colors.js';
 import { editTitle } from './ui/editor.js';
 import { createList } from './ui/list.js';
 import { dropPetals, renderPlant } from './ui/plant.js';
@@ -63,6 +65,15 @@ function keepFocus(card, change) {
   if (!card.isConnected) (neighbour?.querySelector('.task__check') ?? input).focus();
 }
 
+const colors = createColors({
+  panel: $('.colors'),
+  storage,
+  getTask: (id) => tasks.find((task) => task.id === id),
+  setTaskColor: (id, hue) => update(setColor(tasks, id, hue)),
+  onSaveError: () => { $('.board__warning').hidden = false; },
+});
+$('.side__colors').addEventListener('click', () => colors.open());
+
 const idOf = (element) => element.closest('.task').dataset.id;
 
 function startEditing(card) {
@@ -92,6 +103,7 @@ list.addEventListener('change', ({ target }) => {
 list.addEventListener('click', ({ target }) => {
   const card = target.closest('.task');
   if (target.matches('.task__edit')) startEditing(card);
+  if (target.matches('.task__color')) colors.open(card.dataset.id);
   if (target.matches('.task__delete')) {
     const removed = tasks.find((task) => task.id === card.dataset.id);
     keepFocus(card, () => update(removeTask(tasks, removed.id)));
@@ -111,6 +123,7 @@ $('.filters').addEventListener('click', ({ target }) => {
 
 // Изменения из другой вкладки, чтобы вкладки не затирали друг друга
 window.addEventListener('storage', (event) => {
+  if (event.key === SETTINGS_KEY || event.key === null) colors.reload();
   if (event.key !== KEY && event.key !== null) return;
   tasks = loadTasks(storage);
   render();

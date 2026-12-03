@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-palette="lavender">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,6 +31,7 @@
         <path class="plant__pot" d="M36 100H84L77 136H43Z"/>
       </svg>
       <p class="side__score" role="status"></p>
+      <button class="side__colors" type="button" aria-haspopup="dialog">Цвета</button>
     </aside>
 
     <section class="board" aria-labelledby="board-title">
@@ -63,6 +64,23 @@
     </section>
   </main>
 
+  <div class="colors" popover role="dialog" aria-label="Настройка цветов">
+    <div class="colors__section colors__section--theme">
+      <h2 class="colors__heading">Цвета темы</h2>
+      <div class="colors__row colors__palettes"></div>
+    </div>
+    <h2 class="colors__heading colors__title"></h2>
+    <div class="colors__row colors__section--theme colors__targets"></div>
+    <div class="colors__wheel" aria-hidden="true"></div>
+    <label class="colors__label">Оттенок
+      <input class="colors__hue" type="range" min="0" max="359" value="0">
+    </label>
+    <div class="colors__row">
+      <button class="colors__button colors__reset" type="button"></button>
+      <button class="colors__button colors__close" type="button">Закрыть</button>
+    </div>
+  </div>
+
   <div class="toast" hidden>
     <p class="toast__text" aria-live="polite"></p>
     <button class="toast__undo" type="button">Отменить</button>
@@ -70,6 +88,7 @@
 
   <template id="task-template">
     <li class="task">
+      <button class="task__color" type="button" aria-haspopup="dialog"></button>
       <div class="task__main">
         <input class="task__check" type="checkbox">
         <span class="task__title"></span>

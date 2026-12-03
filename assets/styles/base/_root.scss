@@ -20,10 +20,26 @@ $lavender: (
   'core': #ffd36b,
 );
 
+// остальные палитры задают только то, что отличается от лавандовой
+$palettes: (
+  'kraft': ('bg': #c29a72, 'paper': #f8f2e6, 'ink': #2f1e14, 'accent': #6b2f1c, 'dot': #7a532f55, 'high': #ffb9b6, 'medium': #ffe68a, 'low': #a8ecdf, 'none': #f8f2e6, 'petal': #e8718d, 'pot': #a8553a),
+  'milk': ('bg': #f3ece0, 'paper': #fffdf8, 'ink': #46362c, 'accent': #a8452f, 'dot': #b49a7a55, 'high': #f7c4b4, 'medium': #f6e2a8, 'low': #cfe3c0, 'none': #fffdf8, 'petal': #ee9a7c, 'pot': #b9694f),
+  'mint': ('bg': #cfe8dd, 'paper': #fbfffc, 'ink': #173a32, 'accent': #1f6b58, 'dot': #3d8a7444, 'high': #ffc2cd, 'medium': #fff0a6, 'low': #bfe0ff, 'none': #fbfffc, 'petal': #ff93a8, 'pot': #2f7d68),
+  'night': ('bg': #262b33, 'paper': #39404b, 'ink': #f2eee6, 'accent': #ffd66b, 'on-accent': #262b33, 'dot': #ffffff1c, 'high': #f29ba2, 'medium': #f4d675, 'low': #8fd6c4, 'none': #e8e4da, 'petal': #f3a6c0, 'pot': #8d6bb0),
+);
+
 :root {
   @each $name, $value in $lavender {
     --#{$name}: #{$value};
   }
 
   --font-main: 'Pangolin', cursive;
+}
+
+@each $palette, $values in $palettes {
+  :root[data-palette='#{$palette}'] {
+    @each $name, $value in $values {
+      --#{$name}: #{$value};
+    }
+  }
 }

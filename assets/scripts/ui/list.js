@@ -1,6 +1,7 @@
 // Отрисовка списка. Существующие карточки не пересоздаются,
 // поэтому фокус и анимации не сбиваются.
 
+import { hueColor } from '../core/colors.js';
 import { PRIORITIES } from '../core/tasks.js';
 
 export function createList(listElement, template) {
@@ -20,6 +21,9 @@ export function createList(listElement, template) {
     // textContent: название никогда не разбирается как HTML
     card.querySelector('.task__title').textContent = task.title;
     card.querySelector('.task__check').checked = task.done;
+    if (task.color === null) card.style.removeProperty('--card');
+    else card.style.setProperty('--card', hueColor(task.color));
+    card.querySelector('.task__color').setAttribute('aria-label', `Цвет задачи «${task.title}»`);
     card.querySelector('.task__priority').value = task.priority;
     card.querySelector('.task__priority').setAttribute('aria-label', `Приоритет задачи «${task.title}»`);
     card.querySelector('.task__edit').setAttribute('aria-label', `Изменить задачу «${task.title}»`);

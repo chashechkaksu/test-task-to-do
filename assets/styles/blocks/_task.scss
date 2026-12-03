@@ -71,11 +71,25 @@ $tapes: (
     }
   }
 
+  &__color {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: conic-gradient(#ffb3c7, #ffe08a, #b6e8a8, #a8dcf5, #d3bdf5, #ffb3c7);
+    box-shadow: 0 1px 4px #0005;
+    cursor: pointer;
+  }
+
   &__main {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
     min-width: 0;
+    padding-right: 1.75rem; // место под кружок цвета
   }
 
   &__check {

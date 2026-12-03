@@ -127,3 +127,48 @@ test('удаление можно отменить, порядок сохран�
   await page.reload();
   await expect(page.locator('.task__title')).toHaveText(['Раз', 'Два', 'Три']);
 });
+
+const background = (locator) => locator.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+test('палитра темы меняется и сохраняется', async ({ page }) => {
+  const body = page.locator('body');
+  const lavender = await background(body);
+  await page.getByRole('button', { name: 'Цвета', exact: true }).click();
+  await page.getByRole('button', { name: 'Мятная' }).click();
+  expect(await background(body)).not.toBe(lavender);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'mint');
+});
+
+test('свой цвет карточки ставится кругом, сохраняется и сбрасывается', async ({ page }) => {
+  await add(page, 'Цветная');
+  await add(page, 'Обычная');
+  const first = cards(page).first();
+  const plain = await background(first);
+
+  await page.getByRole('button', { name: 'Цвет задачи «Цветная»' }).click();
+  await expect(page.getByRole('button', { name: 'Мятная' })).toBeHidden();
+  await page.locator('.colors__wheel').click({ position: { x: 160, y: 88 } }); // справа
+  await page.getByRole('button', { name: 'Закрыть' }).click();
+  const colored = await background(first);
+  expect(colored).not.toBe(plain);
+  expect(await background(cards(page).nth(1))).toBe(plain);
+
+  await page.reload();
+  expect(await background(first)).toBe(colored);
+
+  await page.getByRole('button', { name: 'Цвет задачи «Цветная»' }).click();
+  await page.getByRole('button', { name: 'Цвет по приоритету' }).click();
+  expect(await background(first)).toBe(plain);
+});
+
+test('цвет приоритета меняется ползунком и с клавиатуры закрывается', async ({ page }) => {
+  await page.getByLabel('Приоритет новой задачи').selectOption('high');
+  await add(page, 'Важная');
+  const before = await background(cards(page));
+  await page.getByRole('button', { name: 'Цвета', exact: true }).click();
+  await page.getByLabel('Оттенок').fill('200');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.colors')).toBeHidden();
+  expect(await background(cards(page))).not.toBe(before);
+});

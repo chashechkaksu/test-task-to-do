@@ -11,6 +11,16 @@
 
   @include sheet-shadow;
 
+  &__colors {
+    @include control;
+
+    background: var(--paper);
+
+    @include mobile {
+      grid-column: 1 / -1;
+    }
+  }
+
   &__score {
     text-align: center;
     font-size: 1.35rem;
