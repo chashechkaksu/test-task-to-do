@@ -4,6 +4,7 @@ import { hotkeyFor } from './core/commands.js';
 import { SETTINGS_KEY } from './core/colors.js';
 import { formatDue, toDateString } from './core/dates.js';
 import { createHolidays } from './core/holidays.js';
+import { parseInput } from './core/parse.js';
 import { plantStage } from './core/progress.js';
 import { completeTask, setRepeat } from './core/repeat.js';
 import { sampleTasks } from './core/samples.js';
@@ -178,13 +179,42 @@ function startEditing(card) {
   editTitle(card, (title) => update(renameTask(tasks, card.dataset.id, title)));
 }
 
+let literal = false; // «оставить текстом» действует на одну задачу
+const PRIORITY_NAMES = { high: 'Важно', medium: 'Средне', low: 'Не горит' };
+
+function readInput() {
+  const today = toDateString(new Date());
+  return literal ? { title: input.value, due: null, priority: null } : parseInput(input.value, today);
+}
+
+function showHint() {
+  const { due, priority } = readInput();
+  const parts = [];
+  if (due) parts.push(`Срок: ${formatDue(due, toDateString(new Date()))}`);
+  if (priority) parts.push(PRIORITY_NAMES[priority]);
+  $('.add__hint').hidden = parts.length === 0;
+  $('.add__hint-text').textContent = parts.join(' · ');
+}
+
+input.addEventListener('input', () => {
+  if (!input.value) literal = false;
+  showHint();
+});
+$('.add__literal').addEventListener('click', () => {
+  literal = true;
+  showHint();
+  input.focus();
+});
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const id = crypto.randomUUID();
-  let next = addTask(tasks, input.value, { id });
+  const parsed = readInput();
+  let next = addTask(tasks, parsed.title, { id });
   if (next !== tasks) {
-    next = setPriority(next, id, form.elements.priority.value);
-    next = setDue(next, id, form.elements.due.value);
+    // написанное в тексте важнее значений в полях
+    next = setPriority(next, id, parsed.priority ?? form.elements.priority.value);
+    next = setDue(next, id, parsed.due ?? form.elements.due.value);
     const { due } = next.find((task) => task.id === id);
     // в календаре переходим к дню новой задачи; без срока показываем стикеры
     if (view === 'month') {
@@ -199,6 +229,8 @@ form.addEventListener('submit', (event) => {
     update(next);
     render();
     form.reset();
+    literal = false;
+    showHint();
     if (view === 'month') form.elements.due.value = day;
   }
   input.focus();
