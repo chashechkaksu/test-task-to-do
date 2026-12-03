@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_TITLE, addTask, removeTask, toggleTask } from '../../src/js/core/tasks.js';
+import { MAX_TITLE, addTask, removeTask, toggleTask } from '../../assets/scripts/core/tasks.js';
 
 const now = new Date(2026, 11, 3, 0, 30);
 const add = (tasks, title, id = 'a') => addTask(tasks, title, { id, now });

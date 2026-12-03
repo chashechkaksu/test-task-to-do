@@ -1,0 +1,17 @@
+@use '../abstracts/mixins' as *;
+
+.app {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1rem;
+  }
+}

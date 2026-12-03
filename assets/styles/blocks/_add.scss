@@ -1,0 +1,32 @@
+@use '../abstracts/mixins' as *;
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  &__input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    background: var(--paper);
+
+    @include control;
+
+    &::placeholder {
+      color: color-mix(in srgb, var(--ink) 70%, transparent);
+    }
+  }
+
+  &__submit {
+    @include control;
+
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+
+    @include mobile {
+      flex: 1 1 100%;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+@use 'sass:map';
+
+// Лавандовая тема. Значения остаются CSS-переменными, чтобы менять их на лету.
+$lavender: (
+  'bg': #ddd3f2,
+  'paper': #fdfbff,
+  'ink': #34265a,
+  'note-ink': #2f1e14,
+  'accent': #5b3f9e,
+  'on-accent': #fff,
+  'dot': #7660b044,
+  'high': #ffc4e1,
+  'medium': #ffe3b8,
+  'low': #c4ecf2,
+  'none': #fdfbff,
+  'petal': #a889e8,
+  'pot': #7d5ba6,
+  'stem': #5f9c72,
+  'leaf': #7fb98a,
+  'core': #ffd36b,
+);
+
+:root {
+  @each $name, $value in $lavender {
+    --#{$name}: #{$value};
+  }
+
+  --font-main: 'Pangolin', cursive;
+}

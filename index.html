@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Список задач</title>
+  <meta name="description" content="Список задач на стикерах: растение растёт, пока вы делаете дела.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='26' height='26' rx='3' fill='%23ffc4e1'/><path d='M9 17l5 5 9-11' fill='none' stroke='%2334265a' stroke-width='3'/></svg>">
+  <link rel="preload" href="assets/fonts/pangolin-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/styles/main.css">
+  <script type="module" src="assets/scripts/app.js"></script>
+</head>
+<body class="page">
+  <main class="app">
+    <aside class="side">
+      <svg class="plant" viewBox="0 0 120 140" aria-hidden="true">
+        <g class="plant__sway">
+          <path class="plant__stem" d="M60 100C56 80 64 55 60 30"/>
+          <path class="plant__grow plant__leaf" data-at="1" d="M59 85C40 88 28 76 26 62C46 60 58 70 59 85Z"/>
+          <path class="plant__grow plant__leaf" data-at="2" d="M61 68C80 70 92 58 94 44C74 42 62 53 61 68Z"/>
+          <path class="plant__grow plant__leaf" data-at="3" d="M60 50C44 52 36 42 35 30C50 29 59 37 60 50Z"/>
+          <g class="plant__grow" data-at="4">
+            <circle class="plant__petal" cx="60" cy="16" r="10"/>
+            <circle class="plant__petal" cx="74" cy="26" r="10"/>
+            <circle class="plant__petal" cx="69" cy="42" r="10"/>
+            <circle class="plant__petal" cx="51" cy="42" r="10"/>
+            <circle class="plant__petal" cx="46" cy="26" r="10"/>
+            <circle class="plant__core" cx="60" cy="30" r="9"/>
+          </g>
+        </g>
+        <path class="plant__pot" d="M36 100H84L77 136H43Z"/>
+      </svg>
+      <p class="side__score" role="status"></p>
+    </aside>
+
+    <section class="board" aria-labelledby="board-title">
+      <h1 class="board__title" id="board-title">Мои задачи</h1>
+      <p class="board__date"></p>
+
+      <form class="add">
+        <input class="add__input" name="title" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Новая задача" placeholder="Что нужно сделать?">
+        <button class="add__submit" type="submit">Добавить</button>
+      </form>
+
+      <p class="board__warning" role="alert" hidden>Браузер не даёт сохранять данные: после перезагрузки список пропадёт.</p>
+      <p class="board__empty" hidden>Задач пока нет. Напишите первую в поле выше.</p>
+      <ul class="board__list"></ul>
+    </section>
+  </main>
+
+  <template id="task-template">
+    <li class="task">
+      <label class="task__label">
+        <input class="task__check" type="checkbox">
+        <span class="task__title"></span>
+      </label>
+      <button class="task__delete" type="button">Удалить</button>
+    </li>
+  </template>
+</body>
+</html>

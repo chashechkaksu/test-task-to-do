@@ -1,0 +1,36 @@
+.board {
+  min-width: 0;
+
+  &__title {
+    font-weight: 400;
+    font-size: clamp(2.25rem, 8vw, 3.25rem);
+    line-height: 1.1;
+  }
+
+  &__date {
+    margin-bottom: 1.25rem;
+  }
+
+  &__warning,
+  &__empty {
+    padding: 1rem;
+    background: var(--paper);
+  }
+
+  &__warning {
+    border: 2px solid var(--accent);
+  }
+
+  &__empty {
+    font-size: 1.35rem;
+    text-align: center;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    gap: 2.25rem 1.5rem;
+    padding-top: 1.25rem;
+    list-style: none;
+  }
+}

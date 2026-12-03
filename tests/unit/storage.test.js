@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BACKUP_KEY, KEY, loadTasks, saveTasks } from '../../src/js/core/storage.js';
-import { addTask } from '../../src/js/core/tasks.js';
+import { BACKUP_KEY, KEY, loadTasks, saveTasks } from '../../assets/scripts/core/storage.js';
+import { addTask } from '../../assets/scripts/core/tasks.js';
 
 const fakeStorage = (initial = {}) => {
   const data = new Map(Object.entries(initial));

@@ -1,0 +1,125 @@
+@use '../abstracts/mixins' as *;
+
+// рисунки скотча по порядку
+$tapes: (
+  0: repeating-linear-gradient(45deg, #ff8fa3b3 0 7px, #ffffffb3 7px 14px),
+  1: (radial-gradient(circle, #fff 3px, transparent 3.5px) 0 0 / 14px 14px, linear-gradient(#6fb8f0c9, #6fb8f0c9)),
+  2: (repeating-linear-gradient(0deg, transparent 0 7px, #fff9 7px 9px), repeating-linear-gradient(90deg, transparent 0 7px, #fff9 7px 9px), linear-gradient(#8bbf7ac9, #8bbf7ac9)),
+  3: repeating-linear-gradient(90deg, #c9a46ecc 0 3px, #d9b985cc 3px 5px, #bf9a62cc 5px 6px),
+);
+
+.task {
+  --card: var(--none);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 13rem;
+  padding: 2rem 1rem 0.75rem;
+  background: var(--card) repeating-linear-gradient(transparent 0 27px, #0000000d 27px 28px);
+  color: var(--note-ink);
+  rotate: -2deg;
+  transition: rotate 0.2s, translate 0.2s, opacity 0.3s;
+
+  @include sheet-shadow;
+
+  @include mobile {
+    min-height: 9rem;
+  }
+
+  // появление новой карточки
+  @starting-style {
+    opacity: 0;
+    translate: 0 -1rem;
+  }
+
+  &:nth-child(even) {
+    rotate: 1.8deg;
+  }
+
+  &:hover,
+  &:focus-within {
+    rotate: 0deg;
+    translate: 0 -4px;
+  }
+
+  // скотч с рваными краями и бликом
+  &::before {
+    content: '';
+    position: absolute;
+    top: -0.9rem;
+    left: 24%;
+    width: 52%;
+    height: 1.8rem;
+    background: linear-gradient(105deg, transparent 30%, #fff6 45%, transparent 60%), var(--tape);
+    box-shadow: 0 1px 2px #0003;
+    rotate: -3deg;
+    clip-path: polygon(0 0, 100% 0, 96% 20%, 100% 40%, 95% 60%, 100% 80%, 97% 100%, 3% 100%, 0 80%, 5% 60%, 0 40%, 4% 20%);
+  }
+
+  @each $index, $tape in $tapes {
+    &[data-tape='#{$index}'] {
+      --tape: #{$tape};
+    }
+  }
+
+  @each $priority in high, medium, low {
+    &--#{$priority} {
+      --card: var(--#{$priority});
+    }
+  }
+
+  &__label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  &__check {
+    display: grid;
+    flex: none;
+    place-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.2rem;
+    border: 2px solid;
+    border-radius: 7px;
+    appearance: none;
+    cursor: pointer;
+
+    &:checked::after {
+      content: '✓';
+      font: 800 1rem / 1 system-ui;
+    }
+  }
+
+  &__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 1.4rem;
+    line-height: 1.25;
+  }
+
+  &--done &__title {
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+
+  &__delete {
+    @include control;
+
+    align-self: flex-end;
+    border-color: transparent;
+    background: transparent;
+    font-size: 0.875rem;
+    text-decoration: underline;
+
+    &:hover {
+      border-color: currentColor;
+    }
+  }
+}

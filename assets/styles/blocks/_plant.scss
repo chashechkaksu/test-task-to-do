@@ -1,0 +1,73 @@
+@use '../abstracts/mixins' as *;
+
+.plant {
+  width: 100%;
+  max-height: 13rem;
+  overflow: visible;
+
+  @include mobile {
+    max-height: 6rem;
+  }
+
+  &__sway {
+    transform-origin: 60px 100px;
+    animation: sway 4s ease-in-out infinite alternate;
+  }
+
+  &__stem {
+    fill: none;
+    stroke: var(--stem);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 80;
+    stroke-dashoffset: calc(68 - 17 * var(--stage, 0)); // стебель тянется с каждым этапом
+    transition: stroke-dashoffset 0.7s;
+  }
+
+  &__grow {
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: 0;
+    transition: scale 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+
+    &--on {
+      scale: 1;
+    }
+  }
+
+  &__leaf {
+    fill: var(--leaf);
+  }
+
+  &__petal {
+    fill: var(--petal);
+  }
+
+  &__core {
+    fill: var(--core);
+  }
+
+  &__pot {
+    fill: var(--pot);
+  }
+}
+
+.petal {
+  position: fixed;
+  top: -2rem;
+  width: 0.8rem;
+  height: 1.1rem;
+  border-radius: 60% 0;
+  background: var(--petal);
+  pointer-events: none;
+}
+
+@keyframes sway {
+  from {
+    rotate: -2.5deg;
+  }
+
+  to {
+    rotate: 2.5deg;
+  }
+}
