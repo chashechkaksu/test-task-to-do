@@ -99,3 +99,13 @@ export function moveTask(tasks, id, targetId) {
   next.splice(to, 0, ...next.splice(from, 1));
   return next.map((task, order) => (task.order === order ? task : { ...task, order }));
 }
+
+// начало не может быть позже срока; пустая строка его стирает
+export function setStart(tasks, id, value) {
+  const task = tasks.find((item) => item.id === id);
+  if (!task || (value && !isDate(value))) return tasks;
+  let start = value || null;
+  if (start && task.due && start > task.due) start = task.due;
+  if (task.start === start) return tasks;
+  return tasks.map((item) => (item === task ? { ...item, start } : item));
+}

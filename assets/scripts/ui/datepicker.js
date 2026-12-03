@@ -9,6 +9,7 @@ export function createDatePicker(panel) {
   let input = null;
   let opener = null;
   let current = null; // день, на котором стоит фокус
+  let anchorTop = 0; // где была кнопка, когда окно открылось
 
   const days = Array.from({ length: 42 }, () => {
     const button = document.createElement('button');
@@ -46,6 +47,7 @@ export function createDatePicker(panel) {
   // под кнопкой, а если не помещается — над ней; за края экрана не выходит
   function place() {
     const anchor = opener.getBoundingClientRect();
+    anchorTop = anchor.top;
     const { offsetWidth: width, offsetHeight: height } = panel;
     const below = anchor.bottom + 6;
     const top = below + height <= innerHeight ? below : anchor.top - height - 6;
@@ -77,9 +79,12 @@ export function createDatePicker(panel) {
     focusCurrent();
   });
 
-  // окно привязано к кнопке, поэтому при прокрутке и смене размера закрывается
+  // окно привязано к кнопке: если она уехала или сменился размер, окно закрывается
   const close = () => panel.matches(':popover-open') && panel.hidePopover();
-  addEventListener('scroll', close, { passive: true });
+  addEventListener('scroll', () => {
+    // событие прокрутки может прийти уже после открытия, поэтому проверяем сдвиг
+    if (opener && Math.abs(opener.getBoundingClientRect().top - anchorTop) > 1) close();
+  }, { passive: true });
   addEventListener('resize', close);
 
   return function open(field, button) {

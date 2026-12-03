@@ -263,6 +263,19 @@ $tapes: (
     flex: 1 1 100%;
   }
 
+  &__field-label,
+  &__label {
+    flex: 1 1 100%;
+  }
+
+  &__label {
+    margin-bottom: -0.25rem;
+  }
+
+  &__field-label .date {
+    flex: 1 1 100%;
+  }
+
   &__repeat {
     font-size: 0.95rem;
   }

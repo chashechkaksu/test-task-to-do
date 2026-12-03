@@ -58,6 +58,9 @@ export function createList(listElement, template, stepTemplate) {
     // повторное присваивание того же значения сбивает набор даты с клавиатуры
     if (date.value !== (task.due ?? '')) date.value = task.due ?? '';
     date.setAttribute('aria-label', `Срок задачи «${task.title}»`);
+    const start = card.querySelector('.task__start');
+    if (start.value !== (task.start ?? '')) start.value = task.start ?? '';
+    start.setAttribute('aria-label', `Начало задачи «${task.title}»`);
     PRIORITIES.forEach((priority) => card.classList.toggle(`task--${priority}`, priority === task.priority));
   }
 

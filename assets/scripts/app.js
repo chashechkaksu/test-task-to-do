@@ -3,6 +3,7 @@ import { fullDate } from './core/calendar.js';
 import { hotkeyFor } from './core/commands.js';
 import { SETTINGS_KEY } from './core/colors.js';
 import { formatDue, toDateString } from './core/dates.js';
+import { ganttRange, inRange } from './core/gantt.js';
 import { createHolidays } from './core/holidays.js';
 import { parseInput } from './core/parse.js';
 import { plantStage } from './core/progress.js';
@@ -11,11 +12,12 @@ import { sampleTasks } from './core/samples.js';
 import { KEY, isFirstVisit, loadTasks, saveTasks } from './core/storage.js';
 import { addSubtask, removeSubtask, toggleSubtask } from './core/subtasks.js';
 import { mergeTasks } from './core/transfer.js';
-import { addTask, filterTasks, moveTask, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority } from './core/tasks.js';
+import { addTask, filterTasks, moveTask, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority, setStart } from './core/tasks.js';
 import { createColors } from './ui/colors.js';
 import { createCommands } from './ui/commands.js';
 import { createDatePicker } from './ui/datepicker.js';
 import { enableDrag } from './ui/drag.js';
+import { createGantt } from './ui/gantt.js';
 import { editTitle } from './ui/editor.js';
 import { createList } from './ui/list.js';
 import { createMonth } from './ui/month.js';
@@ -58,6 +60,7 @@ if (firstVisit) saveTasks(storage, tasks);
 let filter = 'all';
 let view = 'board';
 let day = toDateString(new Date()); // выбранный день календаря
+let ganttDay = day; // по нему выбираются две недели диаграммы
 
 const holidays = createHolidays();
 const renderMonth = createMonth($('.month'), {
@@ -66,10 +69,25 @@ const renderMonth = createMonth($('.month'), {
   onHolidays: () => render(),
 });
 
-// в календаре под сеткой лежат задачи выбранного дня
+const renderGantt = createGantt($('.gantt'), {
+  onShift(date) {
+    ganttDay = date;
+    render();
+  },
+  onOpen(id) {
+    const check = list.querySelector(`[data-id="${CSS.escape(id)}"] .task__check`);
+    check?.focus();
+    check?.scrollIntoView({ block: 'center' });
+  },
+});
+
+// под календарём лежат задачи выбранного дня, под Гантом — задачи двух недель
 const visibleTasks = (all = tasks) => {
-  const list = view === 'month' ? all.filter((task) => task.due === day) : filterTasks(all, filter);
-  return searchTasks(list, search.value);
+  let shown;
+  if (view === 'month') shown = all.filter((task) => task.due === day);
+  else if (view === 'gantt') shown = all.filter((task) => inRange(task, ganttRange(ganttDay)));
+  else shown = filterTasks(all, filter);
+  return searchTasks(shown, search.value);
 };
 
 function selectDay(date) {
@@ -97,7 +115,9 @@ function render() {
   renderPlant($('.side'), tasks);
   const calendar = view === 'month';
   $('.month').hidden = !calendar;
-  $('.filters').hidden = calendar;
+  $('.filters').hidden = view !== 'board';
+  $('.gantt').hidden = view !== 'gantt';
+  if (view === 'gantt') renderGantt(searchTasks(tasks, search.value), ganttDay);
   if (calendar) {
     renderMonth(searchTasks(tasks, search.value), day);
     const holiday = holidays.name(day);
@@ -110,6 +130,7 @@ function render() {
   $('.board__empty').hidden = visible.length > 0;
   let empty = tasks.length ? EMPTY[filter] : EMPTY.all;
   if (calendar) empty = 'На этот день задач нет.';
+  if (view === 'gantt') empty = 'В эти две недели задач со сроком нет.';
   if (tasks.length && search.value.trim()) empty = 'Ничего не нашлось.';
   $('.board__empty').textContent = empty;
   $('.filters__count').textContent = `Осталось: ${filterTasks(tasks, 'active').length}`;
@@ -236,9 +257,10 @@ form.addEventListener('submit', (event) => {
     next = setDue(next, id, parsed.due ?? form.elements.due.value);
     const { due } = next.find((task) => task.id === id);
     // в календаре переходим к дню новой задачи; без срока показываем стикеры
-    if (view === 'month') {
-      if (due) day = due;
-      else view = 'board';
+    if (view !== 'board') {
+      if (!due) view = 'board';
+      else if (view === 'month') day = due;
+      else ganttDay = due;
     }
     // если новая задача не попадает в текущий вид или поиск, показываем все
     if (!visibleTasks(next).some((task) => task.id === id)) {
@@ -274,6 +296,12 @@ list.addEventListener('change', ({ target }) => {
   if (target.matches('.steps__check')) update(toggleSubtask(tasks, idOf(target), stepOf(target)));
   if (target.matches('.task__every')) update(setRepeat(tasks, idOf(target), target.value));
   if (target.matches('.task__priority')) update(setPriority(tasks, idOf(target), target.value));
+  if (target.matches('.task__start')) {
+    const card = target.closest('.task');
+    keepFocus(card, () => update(setStart(tasks, card.dataset.id, target.value)));
+    // начало позже срока поправляется: поле должно показать это
+    target.value = tasks.find((task) => task.id === card.dataset.id)?.start ?? '';
+  }
   if (target.matches('.task__date')) {
     keepFocus(target.closest('.task'), () => update(setDue(tasks, idOf(target), target.value)));
   }
@@ -330,6 +358,7 @@ const commands = [
   { id: 'search', name: 'Поиск по задачам', keys: '/', run: () => search.focus() },
   { id: 'board', name: 'Показать задачи', keys: '1', run: () => setView('board') },
   { id: 'month', name: 'Открыть календарь', keys: '2', run: () => setView('month') },
+  { id: 'gantt', name: 'Диаграмма Ганта', keys: '3', run: () => setView('gantt') },
   { name: 'Все задачи', run: () => showFilter('all') },
   { name: 'Активные задачи', run: () => showFilter('active') },
   { name: 'Выполненные задачи', run: () => showFilter('done') },

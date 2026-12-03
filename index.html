@@ -37,6 +37,7 @@
       <div class="views" role="group" aria-label="Вид">
         <button class="views__button" type="button" data-view="board" aria-pressed="true">Задачи</button>
         <button class="views__button" type="button" data-view="month" aria-pressed="false">Календарь</button>
+        <button class="views__button" type="button" data-view="gantt" aria-pressed="false">Гант</button>
       </div>
     </aside>
 
@@ -99,6 +100,20 @@
         <h3 class="month__selected"></h3>
       </section>
       <p class="board__empty" hidden></p>
+      <section class="gantt" aria-label="Диаграмма Ганта" hidden>
+        <div class="gantt__head">
+          <button class="gantt__button" type="button" data-shift="-7" aria-label="Предыдущая неделя">‹</button>
+          <h2 class="gantt__title" aria-live="polite"></h2>
+          <button class="gantt__button" type="button" data-shift="7" aria-label="Следующая неделя">›</button>
+          <button class="gantt__button gantt__today-button" type="button">Переключиться на сегодня</button>
+        </div>
+        <div class="gantt__scroll">
+          <div class="gantt__chart">
+            <div class="gantt__header" aria-hidden="true"><span></span><span class="gantt__days"></span></div>
+            <ul class="gantt__rows"></ul>
+          </div>
+        </div>
+      </section>
       <p class="board__announce" aria-live="polite"></p>
       <ul class="board__list"></ul>
     </section>
@@ -201,6 +216,13 @@
             <option value="medium">Средне</option>
             <option value="low">Не горит</option>
           </select>
+          <label class="task__field-label">Начало
+            <span class="date">
+              <input class="date__input task__start" type="date" min="2000-01-01" max="2099-12-31">
+              <button class="date__button" type="button" aria-label="Открыть календарь начала" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></button>
+            </span>
+          </label>
+          <span class="task__label" aria-hidden="true">Срок</span>
           <span class="date">
             <input class="date__input task__date" type="date" min="2000-01-01" max="2099-12-31">
             <button class="date__button" type="button" aria-label="Открыть календарь" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></button>

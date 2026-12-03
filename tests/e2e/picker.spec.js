@@ -35,7 +35,7 @@ test('срок на карточке меняется из календаря и
   await page.getByLabel('Новая задача').fill('Отчёт');
   await page.getByLabel('Новая задача').press('Enter');
   await page.getByLabel('Действия с задачей «Отчёт»').click();
-  await page.locator('.task .date__button').click();
+  await page.locator('.task__date + .date__button').click();
   await picker(page).getByRole('button', { name: 'Следующий месяц' }).click();
   await picker(page).getByRole('button', { name: '5 января 2027', exact: true }).click();
   await expect(page.locator('.task__due')).toHaveText('до 5 января 2027 г.');
