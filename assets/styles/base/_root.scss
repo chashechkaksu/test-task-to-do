@@ -34,6 +34,7 @@ $palettes: (
   }
 
   --font-main: 'Pangolin', cursive;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @each $palette, $values in $palettes {

@@ -4,8 +4,11 @@
 import { hueColor } from '../core/colors.js';
 import { PRIORITIES } from '../core/tasks.js';
 
+const ENTER_MS = 300;
+
 export function createList(listElement, template) {
   const cards = new Map(); // id задачи -> <li>
+  let known = null; // id, которые уже показывали: повторно они не «влетают»
 
   function createCard(task) {
     const card = template.content.firstElementChild.cloneNode(true);
@@ -41,10 +44,19 @@ export function createList(listElement, template) {
       }
     }
     tasks.forEach((task, index) => {
-      if (!cards.has(task.id)) cards.set(task.id, createCard(task));
+      if (!cards.has(task.id)) {
+        const created = createCard(task);
+        if (known && !known.has(task.id)) {
+          created.classList.add('task--enter');
+          setTimeout(() => created.classList.remove('task--enter'), ENTER_MS);
+        }
+        cards.set(task.id, created);
+      }
       const card = cards.get(task.id);
       fill(card, task);
       if (listElement.children[index] !== card) listElement.insertBefore(card, listElement.children[index] ?? null);
     });
+    known ??= new Set();
+    tasks.forEach((task) => known.add(task.id));
   };
 }

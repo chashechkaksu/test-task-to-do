@@ -29,6 +29,12 @@ textarea {
 
 button {
   cursor: pointer;
+  transition: scale 0.16s var(--ease-out);
+
+  // отклик на нажатие
+  &:active {
+    scale: 0.97;
+  }
 }
 
 [hidden] {

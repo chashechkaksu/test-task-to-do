@@ -15,14 +15,23 @@
   color: var(--paper);
   translate: -50% 0;
 
+  transition: translate 0.25s var(--ease-out), opacity 0.25s var(--ease-out);
+
   @include sheet-shadow;
+
+  @starting-style {
+    opacity: 0;
+    translate: -50% 100%;
+  }
 
   &__text {
     flex: 1;
     min-width: 0;
+    display: -webkit-box;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   &__undo {

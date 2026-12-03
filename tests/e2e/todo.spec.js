@@ -172,3 +172,35 @@ test('цвет приоритета меняется ползунком и с к
   await expect(page.locator('.colors')).toBeHidden();
   expect(await background(cards(page))).not.toBe(before);
 });
+
+test('длинная задача не растягивает соседние карточки', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await add(page, 'длинная задача '.repeat(13));
+  await add(page, 'Ок');
+  const [long, short] = await cards(page).evaluateAll((list) => list.map((card) => card.offsetHeight));
+  expect(short).toBeLessThan(long);
+});
+
+test('квадратик и кружок цвета удобны для пальца', async ({ page }) => {
+  await add(page, 'Задача');
+  for (const selector of ['.task__tick', '.task__color']) {
+    const size = await page.locator(selector).evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+    expect(Math.min(...size)).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('направление текста определяется по содержимому', async ({ page }) => {
+  await add(page, 'نور الهدى');
+  await expect(page.locator('.task__title')).toHaveAttribute('dir', 'auto');
+  await expect(page.locator('.task__title')).toHaveCSS('direction', 'rtl');
+});
+
+test('влетают только новые карточки, а не все после смены фильтра', async ({ page }) => {
+  await add(page, 'Новая');
+  await expect(cards(page)).toHaveClass(/task--enter/);
+  await page.reload();
+  await expect(cards(page)).not.toHaveClass(/task--enter/);
+  await page.getByRole('button', { name: 'Выполненные' }).click();
+  await page.getByRole('button', { name: 'Все' }).click();
+  await expect(cards(page)).not.toHaveClass(/task--enter/);
+});

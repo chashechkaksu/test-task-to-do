@@ -6,6 +6,7 @@ export function editTitle(card, onSave) {
   const title = card.querySelector('.task__title');
   const field = document.createElement('textarea');
   field.className = 'task__field';
+  field.dir = 'auto';
   field.value = title.textContent;
   field.maxLength = MAX_TITLE;
   field.setAttribute('aria-label', 'Новое название задачи');
