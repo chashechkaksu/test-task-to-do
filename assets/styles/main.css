@@ -343,6 +343,25 @@ button:active {
     flex: 1 1 100%;
   }
 }
+.add__due {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+@media (max-width: 48rem) {
+  .add__due {
+    flex: 1 1 100%;
+  }
+}
+.add__date {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 6px;
+  flex: 1;
+  min-width: 0;
+  background: var(--paper);
+}
 .add__submit {
   min-height: 44px;
   padding: 0.5rem 0.9rem;
@@ -505,6 +524,28 @@ button:active {
   font-size: 1.25rem;
   resize: vertical;
   field-sizing: content;
+}
+.task__due {
+  font-size: 0.95rem;
+}
+.task--overdue .task__due {
+  align-self: flex-start;
+  padding: 0.1rem 0.5rem;
+  border: 2px solid #9d1c35;
+  border-radius: 6px;
+  background: #fff;
+  color: #9d1c35;
+}
+.task__date {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 6px;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding-inline: 0.4rem;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--note-ink);
 }
 .task__actions {
   display: flex;
@@ -715,4 +756,17 @@ button:active {
 .colors__hue {
   width: 100%;
   accent-color: var(--accent);
+}
+
+.search {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  background: var(--paper);
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 6px;
+}
+.search::placeholder {
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
 }

@@ -1,8 +1,10 @@
 // Точка входа: связывает логику, хранилище и страницу
 import { SETTINGS_KEY } from './core/colors.js';
+import { toDateString } from './core/dates.js';
 import { plantStage } from './core/progress.js';
-import { KEY, loadTasks, saveTasks } from './core/storage.js';
-import { addTask, filterTasks, removeTask, renameTask, restoreTask, setColor, setPriority, toggleTask } from './core/tasks.js';
+import { sampleTasks } from './core/samples.js';
+import { KEY, isFirstVisit, loadTasks, saveTasks } from './core/storage.js';
+import { addTask, filterTasks, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority, toggleTask } from './core/tasks.js';
 import { createColors } from './ui/colors.js';
 import { editTitle } from './ui/editor.js';
 import { createList } from './ui/list.js';
@@ -15,6 +17,9 @@ const EMPTY = {
   all: 'Задач пока нет. Напишите первую в поле выше.',
   active: 'Активных задач нет. Можно отдохнуть.',
   done: 'Выполненных задач пока нет.',
+  today: 'На сегодня задач нет.',
+  week: 'На эту неделю задач нет.',
+  overdue: 'Просроченных задач нет. Отлично!',
 };
 
 // В некоторых режимах даже обращение к window.localStorage бросает ошибку
@@ -30,19 +35,31 @@ const storage = getStorage();
 const form = $('.add');
 const input = form.elements.title;
 const list = $('.board__list');
+const search = $('.search');
 const renderList = createList(list, $('#task-template'));
 const showToast = createToast($('.toast'));
 
-let tasks = loadTasks(storage);
+const firstVisit = isFirstVisit(storage);
+let tasks = firstVisit ? sampleTasks() : loadTasks(storage);
+// сразу сохраняем: удалённые примеры не должны возвращаться
+if (firstVisit) saveTasks(storage, tasks);
 let filter = 'all';
 
+const visibleTasks = () => searchTasks(filterTasks(tasks, filter), search.value);
+
+function renderDate() {
+  $('.board__date').textContent = new Intl.DateTimeFormat('ru', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+}
+
 function render() {
-  const visible = filterTasks(tasks, filter);
+  const visible = visibleTasks();
   renderList(visible);
   renderPlant($('.side'), tasks);
 
   $('.board__empty').hidden = visible.length > 0;
-  $('.board__empty').textContent = tasks.length ? EMPTY[filter] : EMPTY.all;
+  let empty = tasks.length ? EMPTY[filter] : EMPTY.all;
+  if (tasks.length && search.value.trim()) empty = 'Ничего не нашлось.';
+  $('.board__empty').textContent = empty;
   $('.filters__count').textContent = `Осталось: ${filterTasks(tasks, 'active').length}`;
   document.querySelectorAll('[data-filter]').forEach((button) => {
     button.setAttribute('aria-pressed', button.dataset.filter === filter);
@@ -86,8 +103,14 @@ form.addEventListener('submit', (event) => {
   let next = addTask(tasks, input.value, { id });
   if (next !== tasks) {
     next = setPriority(next, id, form.elements.priority.value);
-    if (filter === 'done') filter = 'all'; // иначе новую задачу не будет видно
+    next = setDue(next, id, form.elements.due.value);
+    // если новая задача не попадает в текущий вид или поиск, показываем все
+    if (!searchTasks(filterTasks(next, filter), search.value).some((task) => task.id === id)) {
+      filter = 'all';
+      search.value = '';
+    }
     update(next);
+    render();
     form.reset();
   }
   input.focus();
@@ -98,6 +121,7 @@ list.addEventListener('change', ({ target }) => {
     keepFocus(target.closest('.task'), () => update(toggleTask(tasks, idOf(target))));
   }
   if (target.matches('.task__priority')) update(setPriority(tasks, idOf(target), target.value));
+  if (target.matches('.task__date')) update(setDue(tasks, idOf(target), target.value));
 });
 
 list.addEventListener('click', ({ target }) => {
@@ -121,6 +145,15 @@ $('.filters').addEventListener('click', ({ target }) => {
   render();
 });
 
+search.addEventListener('input', render);
+
+// вкладку могли оставить открытой на ночь: «сегодня» и просрочки пересчитываются
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  renderDate();
+  render();
+});
+
 // Изменения из другой вкладки, чтобы вкладки не затирали друг друга
 window.addEventListener('storage', (event) => {
   if (event.key === SETTINGS_KEY || event.key === null) colors.reload();
@@ -129,6 +162,6 @@ window.addEventListener('storage', (event) => {
   render();
 });
 
-$('.board__date').textContent = new Intl.DateTimeFormat('ru', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+renderDate();
 $('.board__warning').hidden = storage !== null;
 render();

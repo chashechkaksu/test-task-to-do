@@ -2,6 +2,7 @@
 // поэтому фокус и анимации не сбиваются.
 
 import { hueColor } from '../core/colors.js';
+import { formatDue, isOverdue, toDateString } from '../core/dates.js';
 import { PRIORITIES } from '../core/tasks.js';
 
 const ENTER_MS = 300;
@@ -32,6 +33,18 @@ export function createList(listElement, template) {
     card.querySelector('.task__edit').setAttribute('aria-label', `Изменить задачу «${task.title}»`);
     card.querySelector('.task__delete').setAttribute('aria-label', `Удалить задачу «${task.title}»`);
     card.classList.toggle('task--done', task.done);
+
+    const today = toDateString(new Date());
+    const overdue = isOverdue(task, today);
+    const due = card.querySelector('.task__due');
+    due.hidden = task.due === null;
+    due.textContent = task.due === null ? '' : `${overdue ? 'Просрочено: ' : ''}${formatDue(task.due, today)}`;
+    card.classList.toggle('task--overdue', overdue);
+
+    const date = card.querySelector('.task__date');
+    // повторное присваивание того же значения сбивает набор даты с клавиатуры
+    if (date.value !== (task.due ?? '')) date.value = task.due ?? '';
+    date.setAttribute('aria-label', `Срок задачи «${task.title}»`);
     PRIORITIES.forEach((priority) => card.classList.toggle(`task--${priority}`, priority === task.priority));
   }
 

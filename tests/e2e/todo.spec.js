@@ -4,6 +4,9 @@ const errors = [];
 
 test.beforeEach(async ({ page }) => {
   errors.length = 0;
+  await page.addInitScript(() => {
+    if (localStorage.getItem('todo.tasks') === null) localStorage.setItem('todo.tasks', '[]');
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   await page.goto('/');
@@ -203,4 +206,43 @@ test('влетают только новые карточки, а не все п
   await page.getByRole('button', { name: 'Выполненные' }).click();
   await page.getByRole('button', { name: 'Все' }).click();
   await expect(cards(page)).not.toHaveClass(/task--enter/);
+});
+
+// дата по местному времени со сдвигом в днях
+const day = (shift) => {
+  const date = new Date();
+  date.setDate(date.getDate() + shift);
+  return date.toLocaleDateString('sv');
+};
+
+test('срок сохраняется, просрочка выделяется, виды по срокам', async ({ page }) => {
+  await page.getByLabel('Срок новой задачи').fill(day(0));
+  await add(page, 'Сегодняшняя');
+  await add(page, 'Без срока');
+  await page.getByLabel('Срок задачи «Без срока»').fill(day(-1));
+
+  const late = cards(page).filter({ hasText: 'Без срока' });
+  await expect(late).toHaveClass(/task--overdue/);
+  await expect(late.locator('.task__due')).toHaveText('Просрочено: вчера');
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Сегодня', exact: true }).click();
+  await expect(page.locator('.task__title')).toHaveText(['Сегодняшняя']);
+  await page.getByRole('button', { name: 'Просроченные' }).click();
+  await expect(page.locator('.task__title')).toHaveText(['Без срока']);
+
+  await page.getByRole('checkbox', { name: 'Без срока' }).click();
+  await expect(page.getByText('Просроченных задач нет')).toBeVisible();
+});
+
+test('поиск, и новая задача не прячется за ним', async ({ page }) => {
+  await add(page, 'Купить ёлку');
+  await add(page, 'Отчёт');
+  await page.getByLabel('Поиск по задачам').fill('елк');
+  await expect(page.locator('.task__title')).toHaveText(['Купить ёлку']);
+  await page.getByLabel('Поиск по задачам').fill('zzz');
+  await expect(page.getByText('Ничего не нашлось')).toBeVisible();
+  await add(page, 'Третья');
+  await expect(page.getByLabel('Поиск по задачам')).toHaveValue('');
+  await expect(cards(page)).toHaveCount(3);
 });

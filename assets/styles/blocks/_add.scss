@@ -28,6 +28,24 @@
     }
   }
 
+  &__due {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    @include mobile {
+      flex: 1 1 100%;
+    }
+  }
+
+  &__date {
+    @include control;
+
+    flex: 1;
+    min-width: 0;
+    background: var(--paper);
+  }
+
   &__submit {
     @include control;
 

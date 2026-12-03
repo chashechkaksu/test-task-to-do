@@ -1,4 +1,5 @@
 import { toHue } from './colors.js';
+import { addDays, isDate, isOverdue, toDateString } from './dates.js';
 
 // Чистые функции для работы со списком задач: без DOM и без хранилища.
 // Каждая возвращает новый массив и не меняет переданный.
@@ -8,13 +9,6 @@ export const PRIORITIES = ['none', 'low', 'medium', 'high'];
 
 // Array.from режет по символам, а не по половинкам эмодзи
 export const normalizeTitle = (title) => Array.from(title.trim()).slice(0, MAX_TITLE).join('');
-
-// Дата по местному времени: toISOString() после полуночи дал бы вчерашний день
-export function toDateString(date) {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
 
 export function createTask(title, { id = crypto.randomUUID(), now = new Date(), order = 0 } = {}) {
   return {
@@ -56,7 +50,13 @@ export function setPriority(tasks, id, priority) {
   return tasks.map((task) => (task.id === id ? { ...task, priority } : task));
 }
 
-export function filterTasks(tasks, filter) {
+export function filterTasks(tasks, filter, today = toDateString(new Date())) {
+  if (filter === 'today') return tasks.filter((task) => task.due === today);
+  if (filter === 'week') {
+    const last = addDays(today, 6);
+    return tasks.filter((task) => task.due !== null && task.due >= today && task.due <= last);
+  }
+  if (filter === 'overdue') return tasks.filter((task) => isOverdue(task, today));
   if (filter === 'active') return tasks.filter((task) => !task.done);
   if (filter === 'done') return tasks.filter((task) => task.done);
   return tasks;
@@ -73,4 +73,19 @@ export function setColor(tasks, id, hue) {
   const task = tasks.find((item) => item.id === id);
   if (!task || task.color === color) return tasks;
   return tasks.map((item) => (item === task ? { ...item, color } : item));
+}
+
+// пустая строка снимает срок, неправильная дата игнорируется
+export function setDue(tasks, id, value) {
+  const due = value || null;
+  const task = tasks.find((item) => item.id === id);
+  if (!task || task.due === due || (due !== null && !isDate(due))) return tasks;
+  return tasks.map((item) => (item === task ? { ...item, due } : item));
+}
+
+const forSearch = (text) => text.trim().toLowerCase().replaceAll('ё', 'е');
+
+export function searchTasks(tasks, query) {
+  const needle = forSearch(query);
+  return needle ? tasks.filter((task) => forSearch(task.title).includes(needle)) : tasks;
 }
