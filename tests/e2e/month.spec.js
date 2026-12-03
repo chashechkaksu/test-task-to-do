@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test';
+
+const errors = [];
+
+test.beforeEach(async ({ page }) => {
+  errors.length = 0;
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
+  await page.addInitScript(() => {
+    if (localStorage.getItem('todo.tasks') === null) localStorage.setItem('todo.tasks', '[]');
+  });
+  await page.goto('/');
+});
+
+test.afterEach(() => expect(errors).toEqual([]));
+
+const add = async (page, title) => {
+  await page.getByLabel('Новая задача').fill(title);
+  await page.getByLabel('Новая задача').press('Enter');
+};
+const month = (page) => page.locator('.month');
+const day = (page, name) => month(page).getByRole('button', { name: new RegExp(`^${name}`) });
+
+test('календарь показывает задачи по срокам, а под ним карточки выбранного дня', async ({ page }) => {
+  await page.getByLabel('Срок новой задачи').fill('2026-12-15');
+  await add(page, '<i>Врач</i>');
+  await add(page, 'Без срока');
+  await expect(month(page)).toBeHidden();
+
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  await expect(page.locator('.month__title')).toHaveText('Декабрь 2026');
+  await expect(page.locator('.filters')).toBeHidden();
+  await expect(page.getByText('На этот день задач нет')).toBeVisible();
+  await expect(day(page, '15 декабря')).toHaveAttribute('aria-label', '15 декабря 2026, задач: 1');
+  await expect(day(page, '15 декабря').locator('.month__task')).toHaveText('<i>Врач</i>');
+
+  await day(page, '15 декабря').click();
+  await expect(page.locator('.task__title')).toHaveText(['<i>Врач</i>']);
+  await expect(page.getByLabel('Срок новой задачи')).toHaveValue('2026-12-15');
+  await add(page, 'Аптека');
+  await expect(page.locator('.task__title')).toHaveText(['<i>Врач</i>', 'Аптека']);
+  await expect(page.getByLabel('Срок новой задачи')).toHaveValue('2026-12-15');
+
+  await page.getByRole('button', { name: 'Задачи', exact: true }).click();
+  await expect(page.locator('.task')).toHaveCount(3);
+  await expect(page.getByLabel('Срок новой задачи')).toHaveValue('');
+});
+
+test('по дням и месяцам можно ходить с клавиатуры', async ({ page }) => {
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  await day(page, '3 декабря').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(day(page, '10 декабря')).toBeFocused();
+  await expect(day(page, '10 декабря')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('PageDown');
+  await expect(page.locator('.month__title')).toHaveText('Январь 2027');
+  await month(page).getByRole('button', { name: 'Предыдущий месяц' }).click();
+  await expect(page.locator('.month__title')).toHaveText('Декабрь 2026');
+  await month(page).getByRole('button', { name: 'Следующий месяц' }).click();
+  await month(page).getByRole('button', { name: 'Сегодня' }).click();
+  await expect(day(page, '3 декабря')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('задача без срока из календаря не теряется', async ({ page }) => {
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  await page.getByLabel('Срок новой задачи').fill('');
+  await add(page, 'Когда-нибудь');
+  await expect(month(page)).toBeHidden();
+  await expect(page.locator('.task__title')).toHaveText(['Когда-нибудь']);
+});
+
+test('календарь помещается на телефоне', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.getByLabel('Срок новой задачи').fill('2026-12-15');
+  await add(page, 'я'.repeat(100));
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const width = await month(page).evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(width).toBeLessThanOrEqual(1);
+});

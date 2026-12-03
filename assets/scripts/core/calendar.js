@@ -18,3 +18,30 @@ export function addMonths(value, months) {
   date.setDate(Math.min(day, last));
   return toDateString(date);
 }
+
+// дата срока -> задачи этого дня
+export function tasksByDate(tasks) {
+  const days = new Map();
+  tasks.forEach((task) => {
+    if (task.due === null) return;
+    days.set(task.due, [...(days.get(task.due) ?? []), task]);
+  });
+  return days;
+}
+
+export const monthTitle = (value) => {
+  const name = new Intl.DateTimeFormat('ru', { month: 'long' }).format(toDate(value));
+  return `${name[0].toUpperCase()}${name.slice(1)} ${value.slice(0, 4)}`;
+};
+
+export const fullDate = (value) =>
+  new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric' }).format(toDate(value)).replace(' г.', '');
+
+// на какую дату перейти по клавише; null — клавиша не про даты
+export function dateByKey(value, key) {
+  const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+  if (Object.hasOwn(steps, key)) return addDays(value, steps[key]);
+  if (key === 'PageUp') return addMonths(value, -1);
+  if (key === 'PageDown') return addMonths(value, 1);
+  return null;
+}

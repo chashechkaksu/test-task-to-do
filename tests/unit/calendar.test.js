@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonths, monthGrid } from '../../assets/scripts/core/calendar.js';
+import { addMonths, monthGrid, tasksByDate } from '../../assets/scripts/core/calendar.js';
 
 describe('сетка календаря', () => {
   it('шесть недель с понедельника, соседние месяцы по краям', () => {
@@ -20,5 +20,14 @@ describe('сетка календаря', () => {
     expect(addMonths('2028-01-31', 1)).toBe('2028-02-29');
     expect(addMonths('2026-12-03', 1)).toBe('2027-01-03');
     expect(addMonths('2026-01-15', -1)).toBe('2025-12-15');
+  });
+});
+
+describe('задачи по дням', () => {
+  it('группирует по сроку и пропускает задачи без срока', () => {
+    const tasks = [{ id: 'a', due: '2026-12-05' }, { id: 'b', due: null }, { id: 'c', due: '2026-12-05' }];
+    const days = tasksByDate(tasks);
+    expect(days.get('2026-12-05').map((task) => task.id)).toEqual(['a', 'c']);
+    expect(days.size).toBe(1);
   });
 });

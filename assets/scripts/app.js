@@ -1,4 +1,5 @@
 // Точка входа: связывает логику, хранилище и страницу
+import { fullDate } from './core/calendar.js';
 import { SETTINGS_KEY } from './core/colors.js';
 import { toDateString } from './core/dates.js';
 import { plantStage } from './core/progress.js';
@@ -10,6 +11,7 @@ import { createColors } from './ui/colors.js';
 import { createDatePicker } from './ui/datepicker.js';
 import { editTitle } from './ui/editor.js';
 import { createList } from './ui/list.js';
+import { createMonth } from './ui/month.js';
 import { dropPetals, renderPlant } from './ui/plant.js';
 import { createToast } from './ui/toast.js';
 
@@ -46,8 +48,31 @@ let tasks = firstVisit ? sampleTasks() : loadTasks(storage);
 // сразу сохраняем: удалённые примеры не должны возвращаться
 if (firstVisit) saveTasks(storage, tasks);
 let filter = 'all';
+let view = 'board';
+let day = toDateString(new Date()); // выбранный день календаря
 
-const visibleTasks = () => searchTasks(filterTasks(tasks, filter), search.value);
+const renderMonth = createMonth($('.month'), selectDay);
+
+// в календаре под сеткой лежат задачи выбранного дня
+const visibleTasks = (all = tasks) => {
+  const list = view === 'month' ? all.filter((task) => task.due === day) : filterTasks(all, filter);
+  return searchTasks(list, search.value);
+};
+
+function selectDay(date) {
+  day = date;
+  form.elements.due.value = date; // новая задача попадёт в этот день
+  render();
+}
+
+function setView(next) {
+  view = next;
+  if (view === 'month') selectDay(day);
+  else {
+    form.elements.due.value = '';
+    render();
+  }
+}
 
 function renderDate() {
   $('.board__date').textContent = new Intl.DateTimeFormat('ru', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
@@ -57,9 +82,20 @@ function render() {
   const visible = visibleTasks();
   renderList(visible);
   renderPlant($('.side'), tasks);
+  const calendar = view === 'month';
+  $('.month').hidden = !calendar;
+  $('.filters').hidden = calendar;
+  if (calendar) {
+    renderMonth(searchTasks(tasks, search.value), day);
+    $('.month__selected').textContent = `Задачи на ${fullDate(day)}`;
+  }
+  document.querySelectorAll('[data-view]').forEach((button) => {
+    button.setAttribute('aria-pressed', button.dataset.view === view);
+  });
 
   $('.board__empty').hidden = visible.length > 0;
   let empty = tasks.length ? EMPTY[filter] : EMPTY.all;
+  if (calendar) empty = 'На этот день задач нет.';
   if (tasks.length && search.value.trim()) empty = 'Ничего не нашлось.';
   $('.board__empty').textContent = empty;
   $('.filters__count').textContent = `Осталось: ${filterTasks(tasks, 'active').length}`;
@@ -138,14 +174,21 @@ form.addEventListener('submit', (event) => {
   if (next !== tasks) {
     next = setPriority(next, id, form.elements.priority.value);
     next = setDue(next, id, form.elements.due.value);
+    const { due } = next.find((task) => task.id === id);
+    // в календаре переходим к дню новой задачи; без срока показываем стикеры
+    if (view === 'month') {
+      if (due) day = due;
+      else view = 'board';
+    }
     // если новая задача не попадает в текущий вид или поиск, показываем все
-    if (!searchTasks(filterTasks(next, filter), search.value).some((task) => task.id === id)) {
+    if (!visibleTasks(next).some((task) => task.id === id)) {
       filter = 'all';
       search.value = '';
     }
     update(next);
     render();
     form.reset();
+    if (view === 'month') form.elements.due.value = day;
   }
   input.focus();
 });
@@ -156,7 +199,9 @@ list.addEventListener('change', ({ target }) => {
   }
   if (target.matches('.steps__check')) update(toggleSubtask(tasks, idOf(target), stepOf(target)));
   if (target.matches('.task__priority')) update(setPriority(tasks, idOf(target), target.value));
-  if (target.matches('.task__date')) update(setDue(tasks, idOf(target), target.value));
+  if (target.matches('.task__date')) {
+    keepFocus(target.closest('.task'), () => update(setDue(tasks, idOf(target), target.value)));
+  }
 });
 
 list.addEventListener('click', ({ target }) => {
@@ -191,6 +236,10 @@ document.addEventListener('click', ({ target }) => {
 
 list.addEventListener('dblclick', ({ target }) => {
   if (target.matches('.task__title')) startEditing(target.closest('.task'));
+});
+
+$('.views').addEventListener('click', ({ target }) => {
+  if (target.dataset.view) setView(target.dataset.view);
 });
 
 $('.filters').addEventListener('click', ({ target }) => {

@@ -1,11 +1,7 @@
 // Свой календарь для полей даты. Само поле остаётся обычным <input type="date">:
 // дату можно набрать с клавиатуры, а на телефоне открывается системный выбор.
-import { addMonths, monthGrid } from '../core/calendar.js';
-import { addDays, isDate, toDate, toDateString } from '../core/dates.js';
-
-const KEYS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-const monthName = new Intl.DateTimeFormat('ru', { month: 'long' });
-const dayName = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric' });
+import { addMonths, dateByKey, fullDate, monthGrid, monthTitle } from '../core/calendar.js';
+import { isDate, toDateString } from '../core/dates.js';
 
 export function createDatePicker(panel) {
   const title = panel.querySelector('.picker__title');
@@ -25,15 +21,14 @@ export function createDatePicker(panel) {
   function render() {
     const today = toDateString(new Date());
     const month = current.slice(0, 7);
-    const name = monthName.format(toDate(current));
-    title.textContent = `${name[0].toUpperCase()}${name.slice(1)} ${current.slice(0, 4)}`;
+    title.textContent = monthTitle(current);
     monthGrid(current).forEach((value, index) => {
       const button = days[index];
       button.dataset.date = value;
       button.textContent = Number(value.slice(8));
       button.disabled = !isDate(value);
       button.tabIndex = value === current ? 0 : -1;
-      button.setAttribute('aria-label', dayName.format(toDate(value)).replace(' г.', ''));
+      button.setAttribute('aria-label', fullDate(value));
       button.setAttribute('aria-pressed', value === input.value);
       button.classList.toggle('picker__day--other', !value.startsWith(month));
       button.classList.toggle('picker__day--today', value === today);
@@ -75,10 +70,7 @@ export function createDatePicker(panel) {
   });
 
   grid.addEventListener('keydown', (event) => {
-    let next = null;
-    if (event.key in KEYS) next = addDays(current, KEYS[event.key]);
-    if (event.key === 'PageUp') next = addMonths(current, -1);
-    if (event.key === 'PageDown') next = addMonths(current, 1);
+    const next = dateByKey(current, event.key);
     if (!next) return;
     event.preventDefault();
     move(next);

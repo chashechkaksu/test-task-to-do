@@ -38,6 +38,11 @@
       <h1 class="board__title" id="board-title">Мои задачи</h1>
       <p class="board__date"></p>
 
+      <div class="views" role="group" aria-label="Вид">
+        <button class="views__button" type="button" data-view="board" aria-pressed="true">Задачи</button>
+        <button class="views__button" type="button" data-view="month" aria-pressed="false">Календарь</button>
+      </div>
+
       <form class="add">
         <input class="add__input" name="title" dir="auto" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Новая задача" placeholder="Что нужно сделать?">
         <select class="add__priority" name="priority" aria-label="Приоритет новой задачи">
@@ -70,6 +75,17 @@
       </div>
 
       <p class="board__warning" role="alert" hidden>Браузер не даёт сохранять данные: после перезагрузки список пропадёт.</p>
+      <section class="month" aria-label="Календарь задач" hidden>
+        <div class="month__head">
+          <button class="month__button" type="button" data-shift="-1" aria-label="Предыдущий месяц">‹</button>
+          <h2 class="month__title" aria-live="polite"></h2>
+          <button class="month__button" type="button" data-shift="1" aria-label="Следующий месяц">›</button>
+          <button class="month__button month__today" type="button">Сегодня</button>
+        </div>
+        <div class="month__week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+        <div class="month__days"></div>
+        <h3 class="month__selected"></h3>
+      </section>
       <p class="board__empty" hidden></p>
       <ul class="board__list"></ul>
     </section>
