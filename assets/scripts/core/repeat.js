@@ -47,6 +47,7 @@ export function completeTask(tasks, id, { today = toDateString(new Date()), newI
     ...task,
     id: newId(),
     done: false,
+    copy: true,
     start: due, // в календаре копия стоит в свой день, а не тянется весь период
     due,
     repeatDay,

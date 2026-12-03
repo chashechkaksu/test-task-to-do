@@ -22,11 +22,15 @@ describe('plantStage', () => {
 describe('повторы и цветок', () => {
   const today = '2026-12-03';
   const done = { done: true, repeat: null, due: today };
-  const next = (due) => ({ done: false, repeat: 'day', due });
+  const next = (due) => ({ done: false, repeat: 'day', copy: true, due });
 
   it('будущий повтор не мешает расцвести', () => {
     expect(plantStage([done, next('2026-12-04')], today)).toBe(4);
     expect(countedTasks([done, next('2026-12-04')], today)).toEqual([done]);
+  });
+
+  it('обычная будущая задача с повтором считается', () => {
+    expect(plantStage([done, { done: false, repeat: 'month', due: '2026-12-26' }], today)).toBe(2);
   });
 
   it('повтор на сегодня и просроченный считаются', () => {

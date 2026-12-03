@@ -1,3 +1,4 @@
+import { coversDay } from './calendar.js';
 import { toHue } from './colors.js';
 import { addDays, isDate, isOverdue, toDateString } from './dates.js';
 
@@ -51,12 +52,11 @@ export function setPriority(tasks, id, priority) {
 }
 
 export function filterTasks(tasks, filter, today = toDateString(new Date())) {
-  if (filter === 'today') return tasks.filter((task) => task.due === today);
-  if (filter === 'tomorrow') return tasks.filter((task) => task.due === addDays(today, 1));
-  if (filter === 'week') {
-    const last = addDays(today, 6);
-    return tasks.filter((task) => task.due !== null && task.due >= today && task.due <= last);
-  }
+  // как в календаре: задача «идёт» во все дни от начала до срока
+  const during = (days) => tasks.filter((task) => days.some((day) => coversDay(task, day)));
+  if (filter === 'today') return during([today]);
+  if (filter === 'tomorrow') return during([addDays(today, 1)]);
+  if (filter === 'week') return during(Array.from({ length: 7 }, (_, index) => addDays(today, index)));
   if (filter === 'overdue') return tasks.filter((task) => isOverdue(task, today));
   if (filter === 'active') return tasks.filter((task) => !task.done);
   if (filter === 'done') return tasks.filter((task) => task.done);

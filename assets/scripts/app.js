@@ -5,7 +5,7 @@ import { SETTINGS_KEY } from './core/colors.js';
 import { formatDue, toDateString } from './core/dates.js';
 import { createHolidays } from './core/holidays.js';
 import { parseInput } from './core/parse.js';
-import { plantStage } from './core/progress.js';
+import { countedTasks, plantStage } from './core/progress.js';
 import { completeTask, setRepeat } from './core/repeat.js';
 import { sampleTasks } from './core/samples.js';
 import { KEY, isFirstVisit, loadTasks, saveTasks } from './core/storage.js';
@@ -113,7 +113,7 @@ function render() {
   if (calendar) empty = 'На этот день задач нет.';
   if (tasks.length && search.value.trim()) empty = 'Ничего не нашлось.';
   $('.board__empty').textContent = empty;
-  $('.filters__count').textContent = `Осталось: ${filterTasks(tasks, 'active').length}`;
+  $('.filters__count').textContent = `Осталось: ${filterTasks(countedTasks(tasks), 'active').length}`;
   document.querySelectorAll('[data-filter]').forEach((button) => {
     button.setAttribute('aria-pressed', button.dataset.filter === filter);
   });

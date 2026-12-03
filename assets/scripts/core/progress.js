@@ -1,8 +1,8 @@
 import { toDateString } from './dates.js';
 
-// Будущий повтор ещё «не наступил»: иначе цветок с ним никогда бы не расцвёл
+// Созданная повтором копия ещё «не наступила»: иначе цветок никогда бы не расцвёл
 export const countedTasks = (tasks, today = toDateString(new Date())) =>
-  tasks.filter((task) => task.done || !task.repeat || !(task.due > today));
+  tasks.filter((task) => task.done || !task.copy || !(task.due > today));
 
 // Этап роста растения: 0 росток, 1–3 листья, 4 цветок
 export function plantStage(tasks, today) {

@@ -40,8 +40,9 @@ describe('сроки и поиск', () => {
   const ids = (list) => list.map((task) => task.id);
 
   it.each([
-    ['today', ['now']],
-    ['week', ['now', 'week']],
+    // задачи созданы сегодня, поэтому все с будущим сроком уже «идут»
+    ['today', ['now', 'week', 'later']],
+    ['week', ['now', 'week', 'later']],
     ['overdue', ['past']],
   ])('вид %s', (view, expected) => expect(ids(filterTasks(tasks, view, today))).toEqual(expected));
 
@@ -70,8 +71,19 @@ describe('сроки и поиск', () => {
 });
 
 describe('фильтр «завтра»', () => {
-  it('показывает только задачи со сроком на следующий день, в том числе через границу года', () => {
+  it('без даты начала показывает только задачи со сроком на следующий день, в том числе через границу года', () => {
     const tasks = [{ id: 'a', due: '2026-12-31' }, { id: 'b', due: '2027-01-01' }, { id: 'c', due: null }];
     expect(filterTasks(tasks, 'tomorrow', '2026-12-31').map((task) => task.id)).toEqual(['b']);
+  });
+});
+
+describe('фильтры по дням совпадают с календарём', () => {
+  const today = '2026-12-03';
+  const long = { id: 'long', start: today, due: '2026-12-26', done: false };
+  const later = { id: 'later', start: '2026-12-20', due: '2026-12-22', done: false };
+  const ids = (filter) => filterTasks([long, later], filter, today).map((task) => task.id);
+
+  it('идущая задача видна сегодня, завтра и на неделе, ещё не начатая — нет', () => {
+    for (const filter of ['today', 'tomorrow', 'week']) expect(ids(filter)).toEqual(['long']);
   });
 });
