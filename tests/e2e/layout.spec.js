@@ -24,3 +24,14 @@ test('настройки карточки спрятаны в меню, Esc ег
   await expect(card.locator('.task__delete')).toBeHidden();
   await expect(toggle).toBeFocused();
 });
+
+test('переключатель вида под растением, палитра в уголке панели', async ({ page }) => {
+  await page.goto('/');
+  const views = await page.locator('.side .views').boundingBox();
+  const plant = await page.locator('.plant').boundingBox();
+  expect(views.y).toBeGreaterThanOrEqual(plant.y + plant.height);
+  const side = await page.locator('.side').boundingBox();
+  const colors = await page.getByRole('button', { name: 'Цвета', exact: true }).boundingBox();
+  expect(colors.y - side.y).toBeLessThan(24);
+  expect(side.x + side.width - colors.x - colors.width).toBeLessThan(24);
+});

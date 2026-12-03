@@ -57,7 +57,7 @@ test('по дням и месяцам можно ходить с клавиат�
   await month(page).getByRole('button', { name: 'Предыдущий месяц' }).click();
   await expect(page.locator('.month__title')).toHaveText('Декабрь 2026');
   await month(page).getByRole('button', { name: 'Следующий месяц' }).click();
-  await month(page).getByRole('button', { name: 'Сегодня' }).click();
+  await month(page).getByRole('button', { name: 'Переключиться на сегодня' }).click();
   await expect(day(page, '3 декабря')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -77,4 +77,15 @@ test('календарь помещается на телефоне', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const width = await month(page).evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(width).toBeLessThanOrEqual(1);
+});
+
+test('кнопка «Сегодня» видна, только когда выбран другой день', async ({ page }) => {
+  await page.getByRole('button', { name: 'Календарь', exact: true }).click();
+  const back = month(page).locator('.month__today');
+  await expect(back).toBeHidden();
+  await month(page).getByRole('button', { name: 'Следующий месяц' }).click();
+  await expect(back).toHaveText('Переключиться на сегодня');
+  await back.click();
+  await expect(back).toBeHidden();
+  await expect(day(page, '3 декабря')).toBeFocused();
 });

@@ -3,11 +3,20 @@
 // переключатель «задачи / календарь»
 .views {
   display: flex;
+  flex-direction: column;
   gap: 0.5rem;
-  margin-bottom: 0.75rem;
+
+  // на телефоне панель — полоска, переключатель занимает в ней верхний ряд
+  @include mobile {
+    grid-column: 1 / -1;
+    flex-direction: row; // на телефоне рядом, чтобы не отнимать высоту
+  }
 
   &__button {
     @include control;
+
+    flex: 1;
+    padding-inline: 0.5rem;
 
     background: var(--paper);
 

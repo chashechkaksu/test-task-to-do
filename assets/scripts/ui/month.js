@@ -26,7 +26,10 @@ export function createMonth(section, onSelect) {
     if (!button) return;
     if (button.dataset.date) select(button.dataset.date);
     if (button.dataset.shift) select(addMonths(selected, Number(button.dataset.shift)));
-    if (button.matches('.month__today')) select(toDateString(new Date()));
+    if (button.matches('.month__today')) {
+      select(toDateString(new Date()));
+      focusSelected(); // кнопка скрылась, фокус переходит на сегодняшний день
+    }
   });
 
   grid.addEventListener('keydown', (event) => {
@@ -52,6 +55,7 @@ export function createMonth(section, onSelect) {
     const today = toDateString(new Date());
     const byDate = tasksByDate(tasks);
     title.textContent = monthTitle(selected);
+    section.querySelector('.month__today').hidden = selected === today;
 
     monthGrid(selected).forEach((value, index) => {
       const cell = cells[index];
