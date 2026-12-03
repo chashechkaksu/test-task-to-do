@@ -37,3 +37,12 @@ describe('поиск действий', () => {
     expect(filterCommands(commands, 'абв')).toEqual([]);
   });
 });
+
+describe('клавиши фильтров и цветов', () => {
+  const press = (code) => hotkeyFor({ code, key: '', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false });
+
+  it('цифры 3–8 — фильтры по порядку, C — цвета', () => {
+    expect([3, 4, 5, 6, 7, 8].map((n) => press(`Digit${n}`))).toEqual(['all', 'active', 'done', 'today', 'week', 'overdue']);
+    expect(press('KeyC')).toBe('colors');
+  });
+});

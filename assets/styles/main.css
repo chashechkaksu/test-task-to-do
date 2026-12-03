@@ -1226,8 +1226,8 @@ button:active {
 
 .commands {
   width: min(30rem, 100% - 1.5rem);
-  max-height: min(34rem, 100% - 3rem);
-  margin: 8vh auto auto;
+  max-height: calc(100% - 2rem);
+  margin: 3vh auto auto;
   padding: 0;
   overflow: auto;
   border: 0;
@@ -1269,7 +1269,7 @@ button:active {
   background: transparent;
 }
 .commands__list {
-  max-height: min(20rem, 45vh);
+  max-height: min(26rem, 62vh);
   overflow-y: auto;
 }
 .commands__item {
@@ -1277,8 +1277,8 @@ button:active {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  min-height: 2.5rem;
-  padding: 0.25rem 0.75rem;
+  min-height: 2.25rem;
+  padding: 0.15rem 0.75rem;
   border-radius: 6px;
   list-style: none;
   cursor: pointer;

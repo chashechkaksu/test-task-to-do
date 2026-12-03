@@ -336,13 +336,13 @@ const commands = [
   { id: 'search', name: 'Поиск по задачам', keys: '/', run: () => search.focus() },
   { id: 'board', name: 'Показать задачи', keys: '1', run: () => setView('board') },
   { id: 'month', name: 'Открыть календарь', keys: '2', run: () => setView('month') },
-  { name: 'Все задачи', run: () => showFilter('all') },
-  { name: 'Активные задачи', run: () => showFilter('active') },
-  { name: 'Выполненные задачи', run: () => showFilter('done') },
-  { name: 'Задачи на сегодня', run: () => showFilter('today') },
-  { name: 'Задачи на неделю', run: () => showFilter('week') },
-  { name: 'Просроченные задачи', run: () => showFilter('overdue') },
-  { name: 'Цвета темы', run: () => colors.open() },
+  { id: 'all', name: 'Все задачи', keys: '3', run: () => showFilter('all') },
+  { id: 'active', name: 'Активные задачи', keys: '4', run: () => showFilter('active') },
+  { id: 'done', name: 'Выполненные задачи', keys: '5', run: () => showFilter('done') },
+  { id: 'today', name: 'Задачи на сегодня', keys: '6', run: () => showFilter('today') },
+  { id: 'week', name: 'Задачи на неделю', keys: '7', run: () => showFilter('week') },
+  { id: 'overdue', name: 'Просроченные задачи', keys: '8', run: () => showFilter('overdue') },
+  { id: 'colors', name: 'Цвета темы', keys: 'C', run: () => colors.open() },
 ];
 
 const openCommands = createCommands($('.commands'), {

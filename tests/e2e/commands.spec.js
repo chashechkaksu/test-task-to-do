@@ -72,3 +72,17 @@ test('одиночные клавиши и русская раскладка, п
   await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'л', code: 'KeyK', ctrlKey: true, bubbles: true })));
   await expect(menu(page)).toBeVisible();
 });
+
+test('у каждого действия есть клавиша, и все они работают', async ({ page }) => {
+  await page.keyboard.press('Control+KeyK');
+  const options = menu(page).getByRole('option');
+  await expect(options.locator('kbd')).toHaveCount(await options.count());
+  await expect(options.last()).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => document.activeElement.blur());
+
+  await page.keyboard.press('Digit5');
+  await expect(page.getByRole('button', { name: 'Выполненные' })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('KeyC');
+  await expect(page.locator('.colors')).toBeVisible();
+});
