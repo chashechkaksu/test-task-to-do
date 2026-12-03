@@ -80,7 +80,7 @@ export function setDue(tasks, id, value) {
   const due = value || null;
   const task = tasks.find((item) => item.id === id);
   if (!task || task.due === due || (due !== null && !isDate(due))) return tasks;
-  return tasks.map((item) => (item === task ? { ...item, due } : item));
+  return tasks.map((item) => (item === task ? { ...item, due, ...(item.repeatDay && { repeatDay: null }) } : item));
 }
 
 const forSearch = (text) => text.trim().toLowerCase().replaceAll('ё', 'е');

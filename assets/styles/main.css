@@ -665,7 +665,7 @@ button:active {
   gap: 0.25rem;
   font-size: 0.875rem;
 }
-.task__priority, .task__actions .date__input {
+.task__priority, .task__every, .task__actions .date__input {
   min-height: 44px;
   padding: 0.5rem 0.9rem;
   border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
@@ -675,8 +675,11 @@ button:active {
   color: var(--note-ink);
   font: inherit;
 }
-.task__priority {
+.task__priority, .task__every {
   flex: 1 1 100%;
+}
+.task__repeat {
+  font-size: 0.95rem;
 }
 .task__actions .date {
   flex: 1 1 100%;

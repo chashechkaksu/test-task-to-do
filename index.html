@@ -167,6 +167,7 @@
         <span class="task__title" dir="auto"></span>
       </div>
       <p class="task__due" hidden></p>
+      <p class="task__repeat" hidden></p>
       <details class="steps" hidden>
         <summary class="steps__summary">
           <span class="steps__count"></span>
@@ -191,6 +192,12 @@
             <input class="date__input task__date" type="date" min="2000-01-01" max="2099-12-31">
             <button class="date__button" type="button" aria-label="Открыть календарь" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></button>
           </span>
+          <select class="task__every">
+            <option value="">Не повторять</option>
+            <option value="day">Каждый день</option>
+            <option value="week">Каждую неделю</option>
+            <option value="month">Каждый месяц</option>
+          </select>
           <button class="task__button task__addstep" type="button">Добавить шаг</button>
           <button class="task__button task__edit" type="button">Изменить</button>
           <button class="task__button task__delete" type="button">Удалить</button>

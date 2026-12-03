@@ -1,6 +1,7 @@
 // Сохранение списка. Хранилище передаётся параметром (в браузере это localStorage).
 import { toHue } from './colors.js';
 import { isDate } from './dates.js';
+import { REPEATS } from './repeat.js';
 import { restoreSubtasks } from './subtasks.js';
 import { PRIORITIES, createTask, normalizeTitle } from './tasks.js';
 
@@ -17,6 +18,9 @@ function restore(item) {
   if (!PRIORITIES.includes(task.priority)) task.priority = 'none';
   task.color = toHue(task.color);
   if (!isDate(task.due)) task.due = null;
+  if (!REPEATS.includes(task.repeat)) task.repeat = null;
+  const { repeatDay } = task;
+  if (repeatDay !== undefined && !(Number.isInteger(repeatDay) && repeatDay >= 1 && repeatDay <= 31)) task.repeatDay = null;
   task.subtasks = restoreSubtasks(task.subtasks);
   return task;
 }

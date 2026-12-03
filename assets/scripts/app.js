@@ -2,13 +2,14 @@
 import { fullDate } from './core/calendar.js';
 import { hotkeyFor } from './core/commands.js';
 import { SETTINGS_KEY } from './core/colors.js';
-import { toDateString } from './core/dates.js';
+import { formatDue, toDateString } from './core/dates.js';
 import { createHolidays } from './core/holidays.js';
 import { plantStage } from './core/progress.js';
+import { completeTask, setRepeat } from './core/repeat.js';
 import { sampleTasks } from './core/samples.js';
 import { KEY, isFirstVisit, loadTasks, saveTasks } from './core/storage.js';
 import { addSubtask, removeSubtask, toggleSubtask } from './core/subtasks.js';
-import { addTask, filterTasks, moveTask, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority, toggleTask } from './core/tasks.js';
+import { addTask, filterTasks, moveTask, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority } from './core/tasks.js';
 import { createColors } from './ui/colors.js';
 import { createCommands } from './ui/commands.js';
 import { createDatePicker } from './ui/datepicker.js';
@@ -203,11 +204,24 @@ form.addEventListener('submit', (event) => {
   input.focus();
 });
 
+function check(card) {
+  const before = tasks;
+  keepFocus(card, () => update(completeTask(tasks, card.dataset.id)));
+  if (tasks.length === before.length) return;
+  const created = tasks.at(-1);
+  // отмена: прежняя задача возвращается, копия исчезает
+  showToast(`Следующий повтор: ${formatDue(created.due, toDateString(new Date()))}`, () => {
+    const original = before.find((task) => task.id === card.dataset.id);
+    update(removeTask(tasks, created.id).map((task) => (task.id === original.id ? original : task)));
+  });
+}
+
 list.addEventListener('change', ({ target }) => {
   if (target.matches('.task__check')) {
-    keepFocus(target.closest('.task'), () => update(toggleTask(tasks, idOf(target))));
+    check(target.closest('.task'));
   }
   if (target.matches('.steps__check')) update(toggleSubtask(tasks, idOf(target), stepOf(target)));
+  if (target.matches('.task__every')) update(setRepeat(tasks, idOf(target), target.value));
   if (target.matches('.task__priority')) update(setPriority(tasks, idOf(target), target.value));
   if (target.matches('.task__date')) {
     keepFocus(target.closest('.task'), () => update(setDue(tasks, idOf(target), target.value)));

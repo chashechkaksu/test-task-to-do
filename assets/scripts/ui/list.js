@@ -7,6 +7,7 @@ import { PRIORITIES } from '../core/tasks.js';
 import { fillSteps } from './steps.js';
 
 const ENTER_MS = 300;
+const EVERY = { day: 'каждый день', week: 'каждую неделю', month: 'каждый месяц' };
 
 export function createList(listElement, template, stepTemplate) {
   const cards = new Map(); // id задачи -> <li>
@@ -38,6 +39,13 @@ export function createList(listElement, template, stepTemplate) {
     card.classList.toggle('task--done', task.done);
     card.querySelector('.task__addstep').setAttribute('aria-label', `Добавить шаг к задаче «${task.title}»`);
     fillSteps(card, task, stepTemplate);
+
+    const repeat = card.querySelector('.task__repeat');
+    repeat.hidden = task.repeat === null;
+    repeat.textContent = task.repeat === null ? '' : `↻ ${EVERY[task.repeat]}`;
+    const every = card.querySelector('.task__every');
+    every.value = task.repeat ?? '';
+    every.setAttribute('aria-label', `Повтор задачи «${task.title}»`);
 
     const today = toDateString(new Date());
     const overdue = isOverdue(task, today);

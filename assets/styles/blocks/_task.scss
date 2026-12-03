@@ -248,6 +248,7 @@ $tapes: (
 
   // поля меню: на светлой бумаге всегда тёмный текст
   &__priority,
+  &__every,
   &__actions .date__input {
     @include control;
 
@@ -257,8 +258,13 @@ $tapes: (
     font: inherit;
   }
 
-  &__priority {
+  &__priority,
+  &__every {
     flex: 1 1 100%;
+  }
+
+  &__repeat {
+    font-size: 0.95rem;
   }
 
   &__actions .date {
