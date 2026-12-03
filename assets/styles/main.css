@@ -299,6 +299,14 @@ button:active {
     rotate: 2.5deg;
   }
 }
+.board__announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .board {
   min-width: 0;
 }
@@ -421,7 +429,7 @@ button:active {
   justify-content: space-between;
   gap: 1rem;
   min-height: 11rem;
-  padding: 2rem 1rem 0.5rem;
+  padding: 2.75rem 1rem 0.5rem;
   background: var(--card) repeating-linear-gradient(transparent 0 27px, rgba(0, 0, 0, 0.0509803922) 27px 28px);
   color: var(--note-ink);
   rotate: -2deg;
@@ -480,6 +488,43 @@ button:active {
 }
 .task--low {
   --card: var(--low);
+}
+.task__handle {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  display: grid;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.task__handle svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: currentColor;
+  opacity: 0.45;
+}
+.task__handle:hover svg, .task__handle:focus-visible svg {
+  opacity: 0.9;
+}
+.task.task--dragging {
+  z-index: 5;
+  rotate: 0deg;
+  opacity: 0.9;
+  transition: none;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.2666666667);
+}
+.task.task--dragging .task__handle {
+  cursor: grabbing;
+}
+.task--target {
+  outline: 3px dashed var(--accent);
+  outline-offset: 4px;
 }
 .task__color {
   position: absolute;

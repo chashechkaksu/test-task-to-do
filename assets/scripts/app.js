@@ -7,9 +7,10 @@ import { plantStage } from './core/progress.js';
 import { sampleTasks } from './core/samples.js';
 import { KEY, isFirstVisit, loadTasks, saveTasks } from './core/storage.js';
 import { addSubtask, removeSubtask, toggleSubtask } from './core/subtasks.js';
-import { addTask, filterTasks, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority, toggleTask } from './core/tasks.js';
+import { addTask, filterTasks, moveTask, removeTask, renameTask, restoreTask, searchTasks, setColor, setDue, setPriority, toggleTask } from './core/tasks.js';
 import { createColors } from './ui/colors.js';
 import { createDatePicker } from './ui/datepicker.js';
+import { enableDrag } from './ui/drag.js';
 import { editTitle } from './ui/editor.js';
 import { createList } from './ui/list.js';
 import { createMonth } from './ui/month.js';
@@ -243,6 +244,13 @@ document.addEventListener('click', ({ target }) => {
 
 list.addEventListener('dblclick', ({ target }) => {
   if (target.matches('.task__title')) startEditing(target.closest('.task'));
+});
+
+enableDrag(list, (id, targetId) => {
+  update(moveTask(tasks, id, targetId));
+  const visible = visibleTasks();
+  const place = visible.findIndex((task) => task.id === id);
+  if (place !== -1) $('.board__announce').textContent = `Задача «${visible[place].title}» на месте ${place + 1} из ${visible.length}`;
 });
 
 $('.views').addEventListener('click', ({ target }) => {

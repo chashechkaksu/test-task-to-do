@@ -17,7 +17,7 @@ $tapes: (
   justify-content: space-between;
   gap: 1rem;
   min-height: 11rem;
-  padding: 2rem 1rem 0.5rem;
+  padding: 2.75rem 1rem 0.5rem; // сверху ручка и кружок цвета
   background: var(--card) repeating-linear-gradient(transparent 0 27px, #0000000d 27px 28px);
   color: var(--note-ink);
   rotate: -2deg;
@@ -73,6 +73,53 @@ $tapes: (
     &--#{$priority} {
       --card: var(--#{$priority});
     }
+  }
+
+  // «ручка» для перетаскивания
+  &__handle {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    display: grid;
+    place-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: grab;
+    touch-action: none; // палец тянет карточку, а не прокручивает страницу
+
+    svg {
+      width: 1.3rem;
+      height: 1.3rem;
+      fill: currentColor;
+      opacity: 0.45;
+    }
+
+    &:hover svg,
+    &:focus-visible svg {
+      opacity: 0.9;
+    }
+  }
+
+  // карточку несут: без плавности, чтобы не отставала от пальца
+  &#{&}--dragging {
+    z-index: 5;
+    rotate: 0deg;
+    opacity: 0.9;
+    transition: none;
+    box-shadow: 0 18px 30px #0004;
+
+    .task__handle {
+      cursor: grabbing;
+    }
+  }
+
+  // место, куда карточка встанет
+  &--target {
+    outline: 3px dashed var(--accent);
+    outline-offset: 4px;
   }
 
   &__color {

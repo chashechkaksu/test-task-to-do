@@ -90,6 +90,7 @@
         <h3 class="month__selected"></h3>
       </section>
       <p class="board__empty" hidden></p>
+      <p class="board__announce" aria-live="polite"></p>
       <ul class="board__list"></ul>
     </section>
   </main>
@@ -140,6 +141,9 @@
 
   <template id="task-template">
     <li class="task">
+      <button class="task__handle" type="button" title="Перетащить (или стрелки с клавиатуры)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>
+      </button>
       <button class="task__color" type="button" aria-haspopup="dialog"></button>
       <div class="task__main">
         <label class="task__tick"><input class="task__check" type="checkbox"></label>

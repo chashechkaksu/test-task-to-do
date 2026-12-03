@@ -89,3 +89,13 @@ export function searchTasks(tasks, query) {
   const needle = forSearch(query);
   return needle ? tasks.filter((task) => forSearch(task.title).includes(needle)) : tasks;
 }
+
+// задача id встаёт на место задачи targetId, остальные сдвигаются
+export function moveTask(tasks, id, targetId) {
+  const from = tasks.findIndex((task) => task.id === id);
+  const to = tasks.findIndex((task) => task.id === targetId);
+  if (from === -1 || to === -1 || from === to) return tasks;
+  const next = [...tasks];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next.map((task, order) => (task.order === order ? task : { ...task, order }));
+}
